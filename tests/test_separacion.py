@@ -1,9 +1,4 @@
-"""El agente no puede mirar dentro del simulador.
-
-El modelo interno del agente tiene que ser distinto del modelo del estudiante
-simulado. Esta prueba revisa que ningún archivo de ``agente`` importe algo de
-``entorno``.
-"""
+"""El código del agente no importa nada del entorno."""
 
 import ast
 from pathlib import Path
@@ -20,7 +15,7 @@ def modulos_importados(archivo: Path) -> list[str]:
         if isinstance(nodo, ast.Import):
             nombres += [alias.name for alias in nodo.names]
         elif isinstance(nodo, ast.ImportFrom):
-            if nodo.level:  # import relativo: from ..entorno import x
+            if nodo.level:
                 base = "agente_ia_dia." if nodo.level > 1 else "agente_ia_dia.agente."
                 nombres.append(base + (nodo.module or ""))
                 nombres += [base + alias.name for alias in nodo.names]
