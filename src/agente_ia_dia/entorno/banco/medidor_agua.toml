@@ -1,0 +1,160 @@
+id = "medidor_agua"
+titulo = "El medidor de agua"
+enunciado = '''
+El medidor de agua de una casa marca los metros cúbicos acumulados, así que la lectura nunca baja. Cada mes se calcula el consumo como la diferencia con la lectura anterior. Escribe un programa que pida la lectura inicial del medidor, insistiendo hasta recibir una válida, y luego las lecturas de cada mes, de a una, hasta que se ingrese -1. El programa no sabe de antemano cuántos meses se van a ingresar.
+
+Reglas:
+- Lectura inicial válida: un entero mayor o igual que 0. Si no lo es, el programa muestra "Lectura inválida: no puede ser negativa" y vuelve a pedirla.
+- Fin de las lecturas: el valor -1 indica que no hay más meses. No es una lectura y no se procesa.
+- Lectura del mes inválida: una lectura menor que la última lectura aceptada. El programa muestra "Lectura inválida: no puede ser menor que la anterior", no la cuenta como mes y sigue con la siguiente. La lectura anterior no cambia.
+- Consumo del mes: la lectura del mes menos la última lectura aceptada. Un consumo de 0 es válido y cuenta como mes sin consumo. Después de procesar el mes, su lectura pasa a ser la anterior.
+- Mayor consumo: el consumo más alto y el número del mes en que ocurrió (1 para el primer mes registrado). Si hay empate, se informa el primero de esos meses.
+- Promedio: consumo total dividido por la cantidad de meses registrados, con un decimal.
+
+Al terminar, el programa muestra la cantidad de meses registrados y, si hubo al menos uno, las cuatro líneas siguientes. Si no se registró ningún mes, después de la primera línea muestra solo "Sin meses registrados".
+
+Meses registrados: 3
+Consumo total: 35 m3
+Consumo promedio: 11.7 m3
+Mayor consumo: 15 m3 en el mes 3
+Meses sin consumo: 0
+'''
+solucion = '''
+anterior = int(input("Lectura inicial (m3): "))
+while anterior < 0:
+    print("Lectura inválida: no puede ser negativa")
+    anterior = int(input("Lectura inicial (m3): "))
+
+meses = 0
+total = 0
+mayor = 0
+mes_mayor = 0
+sin_consumo = 0
+
+lectura = int(input("Lectura del mes (-1 para terminar): "))
+while lectura != -1:
+    if lectura < anterior:
+        print("Lectura inválida: no puede ser menor que la anterior")
+    else:
+        consumo = lectura - anterior
+        meses += 1
+        total += consumo
+        if consumo == 0:
+            sin_consumo += 1
+        if meses == 1 or consumo > mayor:
+            mayor = consumo
+            mes_mayor = meses
+        anterior = lectura
+    lectura = int(input("Lectura del mes (-1 para terminar): "))
+
+print(f"Meses registrados: {meses}")
+if meses > 0:
+    print(f"Consumo total: {total} m3")
+    print(f"Consumo promedio: {total / meses:.1f} m3")
+    print(f"Mayor consumo: {mayor} m3 en el mes {mes_mayor}")
+    print(f"Meses sin consumo: {sin_consumo}")
+else:
+    print("Sin meses registrados")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la lectura inicial y volver a pedirla mientras sea negativa." },
+    { componente = "variables", descripcion = "Dejar en cero los contadores de meses y de meses sin consumo, el consumo total y el mayor consumo con su mes." },
+    { componente = "ciclos", descripcion = "Leer lecturas hasta que llegue -1, leyendo una antes del ciclo y otra al final de cada vuelta, sin procesar el -1." },
+    { componente = "condicionales", descripcion = "Rechazar la lectura menor que la anterior con su mensaje, sin contarla como mes y sin cambiar la lectura anterior." },
+    { componente = "variables", descripcion = "Calcular el consumo del mes, sumarlo al total, contar el mes y dejar su lectura como la anterior." },
+    { componente = "condicionales", descripcion = "Contar los meses sin consumo y recordar el mayor consumo con el número de su mes, quedándose con el primero si hay empate." },
+    { componente = "condicionales", descripcion = "Mostrar los meses registrados y luego el informe, o \"Sin meses registrados\" si no hubo ninguno." },
+    { componente = "variables", descripcion = "Calcular el promedio con un decimal y mostrar las líneas del informe." },
+]
+
+[[casos]]
+entradas = [100, 112, 120, 135, -1]
+salida = '''
+Meses registrados: 3
+Consumo total: 35 m3
+Consumo promedio: 11.7 m3
+Mayor consumo: 15 m3 en el mes 3
+Meses sin consumo: 0
+'''
+
+[[casos]]
+entradas = [500, 520, 520, 510, 545, -1]
+salida = '''
+Lectura inválida: no puede ser menor que la anterior
+Meses registrados: 3
+Consumo total: 45 m3
+Consumo promedio: 15.0 m3
+Mayor consumo: 25 m3 en el mes 3
+Meses sin consumo: 1
+'''
+
+[[casos]]
+entradas = [0, -1]
+salida = '''
+Meses registrados: 0
+Sin meses registrados
+'''
+
+[[casos]]
+entradas = [-30, 200, 230, 230, 230, -1]
+salida = '''
+Lectura inválida: no puede ser negativa
+Meses registrados: 3
+Consumo total: 30 m3
+Consumo promedio: 10.0 m3
+Mayor consumo: 30 m3 en el mes 1
+Meses sin consumo: 2
+'''
+
+[[casos]]
+entradas = [1000, 1040, 1040, 1080, 1090, 1130, -1]
+salida = '''
+Meses registrados: 5
+Consumo total: 130 m3
+Consumo promedio: 26.0 m3
+Mayor consumo: 40 m3 en el mes 1
+Meses sin consumo: 1
+'''
+
+[[casos]]
+entradas = [50, 50, 50, -1]
+salida = '''
+Meses registrados: 2
+Consumo total: 0 m3
+Consumo promedio: 0.0 m3
+Mayor consumo: 0 m3 en el mes 1
+Meses sin consumo: 2
+'''
+
+[[casos]]
+entradas = [10, 5, 8, 20, -1]
+salida = '''
+Lectura inválida: no puede ser menor que la anterior
+Lectura inválida: no puede ser menor que la anterior
+Meses registrados: 1
+Consumo total: 10 m3
+Consumo promedio: 10.0 m3
+Mayor consumo: 10 m3 en el mes 1
+Meses sin consumo: 0
+'''
+
+[[casos]]
+entradas = [0, 0, 0, -1]
+salida = '''
+Meses registrados: 2
+Consumo total: 0 m3
+Consumo promedio: 0.0 m3
+Mayor consumo: 0 m3 en el mes 1
+Meses sin consumo: 2
+'''
+
+[[casos]]
+entradas = [300, -5, 310, -1]
+salida = '''
+Lectura inválida: no puede ser menor que la anterior
+Meses registrados: 1
+Consumo total: 10 m3
+Consumo promedio: 10.0 m3
+Mayor consumo: 10 m3 en el mes 1
+Meses sin consumo: 0
+'''

@@ -1,0 +1,183 @@
+id = "fotorradar"
+titulo = "El fotorradar"
+enunciado = '''
+Un fotorradar registra la velocidad de cada vehículo que pasa por un tramo. Escribe un programa que pida primero el límite de velocidad del tramo, insistiendo hasta recibir uno válido, y luego las velocidades de los vehículos, de a una, hasta que se ingrese -1. El programa no sabe de antemano cuántos vehículos van a pasar.
+
+Reglas:
+- Límite válido: un entero entre 30 y 120, ambos incluidos. Si no lo es, el programa muestra "Límite inválido: debe estar entre 30 y 120" y vuelve a pedirlo.
+- Fin de la jornada: el valor -1 indica que no hay más vehículos. No es una velocidad y no se procesa.
+- Lectura inválida: cualquier otro valor negativo es una lectura fallida. El programa muestra "Lectura inválida", no la cuenta como vehículo y sigue con la siguiente.
+- Exceso: la velocidad del vehículo menos el límite. Si la velocidad no supera el límite, no hay infracción.
+- Infracción leve: exceso de hasta 20 km/h. Multa de $50000.
+- Infracción grave: exceso de más de 20 y hasta 40 km/h. Multa de $100000.
+- Infracción gravísima: exceso de más de 40 km/h. Multa de $200000.
+- Porcentaje de infractores: vehículos con infracción sobre el total de vehículos registrados, con un decimal.
+
+Al terminar, si se registró al menos un vehículo, el programa muestra exactamente estas siete líneas. Si no se registró ninguno, muestra solo "Sin vehículos registrados".
+
+Vehículos registrados: 5
+Infracciones leves: 2
+Infracciones graves: 1
+Infracciones gravísimas: 1
+Total en multas: $400000
+Velocidad máxima: 120 km/h
+Porcentaje de infractores: 80.0%
+'''
+solucion = '''
+limite = int(input("Límite de velocidad (km/h): "))
+while limite < 30 or limite > 120:
+    print("Límite inválido: debe estar entre 30 y 120")
+    limite = int(input("Límite de velocidad (km/h): "))
+
+vehiculos = 0
+leves = 0
+graves = 0
+gravisimas = 0
+multas = 0
+maxima = 0
+
+velocidad = int(input("Velocidad (-1 para terminar): "))
+while velocidad != -1:
+    if velocidad < 0:
+        print("Lectura inválida")
+    else:
+        vehiculos += 1
+        if velocidad > maxima:
+            maxima = velocidad
+        exceso = velocidad - limite
+        if exceso <= 0:
+            pass
+        elif exceso <= 20:
+            leves += 1
+            multas += 50000
+        elif exceso <= 40:
+            graves += 1
+            multas += 100000
+        else:
+            gravisimas += 1
+            multas += 200000
+    velocidad = int(input("Velocidad (-1 para terminar): "))
+
+if vehiculos == 0:
+    print("Sin vehículos registrados")
+else:
+    infractores = leves + graves + gravisimas
+    print(f"Vehículos registrados: {vehiculos}")
+    print(f"Infracciones leves: {leves}")
+    print(f"Infracciones graves: {graves}")
+    print(f"Infracciones gravísimas: {gravisimas}")
+    print(f"Total en multas: ${multas}")
+    print(f"Velocidad máxima: {maxima} km/h")
+    print(f"Porcentaje de infractores: {infractores / vehiculos * 100:.1f}%")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir el límite y volver a pedirlo mientras no esté entre 30 y 120." },
+    { componente = "variables", descripcion = "Dejar en cero los contadores, el total de multas y la velocidad máxima antes de leer velocidades." },
+    { componente = "ciclos", descripcion = "Leer velocidades hasta que llegue -1, leyendo una antes del ciclo y otra al final de cada vuelta, sin procesar el -1." },
+    { componente = "condicionales", descripcion = "Descartar las lecturas negativas con el mensaje \"Lectura inválida\", sin contarlas como vehículo." },
+    { componente = "condicionales", descripcion = "Clasificar el exceso en sin infracción, leve, grave o gravísima, y sumar la multa que corresponde." },
+    { componente = "condicionales", descripcion = "Actualizar la velocidad máxima con cada vehículo válido, tenga o no infracción." },
+    { componente = "condicionales", descripcion = "Si no hubo vehículos, mostrar solo \"Sin vehículos registrados\"." },
+    { componente = "variables", descripcion = "Calcular el porcentaje de infractores y mostrar las siete líneas del informe." },
+]
+
+[[casos]]
+entradas = [60, 55, 70, 61, 90, 120, -1]
+salida = '''
+Vehículos registrados: 5
+Infracciones leves: 2
+Infracciones graves: 1
+Infracciones gravísimas: 1
+Total en multas: $400000
+Velocidad máxima: 120 km/h
+Porcentaje de infractores: 80.0%
+'''
+
+[[casos]]
+entradas = [50, 50, 40, 45, -1]
+salida = '''
+Vehículos registrados: 3
+Infracciones leves: 0
+Infracciones graves: 0
+Infracciones gravísimas: 0
+Total en multas: $0
+Velocidad máxima: 50 km/h
+Porcentaje de infractores: 0.0%
+'''
+
+[[casos]]
+entradas = [100, -1]
+salida = '''
+Sin vehículos registrados
+'''
+
+[[casos]]
+entradas = [150, 20, 60, 80, -7, 100, 101, -1]
+salida = '''
+Límite inválido: debe estar entre 30 y 120
+Límite inválido: debe estar entre 30 y 120
+Lectura inválida
+Vehículos registrados: 3
+Infracciones leves: 1
+Infracciones graves: 1
+Infracciones gravísimas: 1
+Total en multas: $350000
+Velocidad máxima: 101 km/h
+Porcentaje de infractores: 100.0%
+'''
+
+[[casos]]
+entradas = [30, 30, 51, 31, 70, 71, 29, -1]
+salida = '''
+Vehículos registrados: 6
+Infracciones leves: 1
+Infracciones graves: 2
+Infracciones gravísimas: 1
+Total en multas: $450000
+Velocidad máxima: 71 km/h
+Porcentaje de infractores: 66.7%
+'''
+
+[[casos]]
+entradas = [60, 60, -1]
+salida = '''
+Vehículos registrados: 1
+Infracciones leves: 0
+Infracciones graves: 0
+Infracciones gravísimas: 0
+Total en multas: $0
+Velocidad máxima: 60 km/h
+Porcentaje de infractores: 0.0%
+'''
+
+[[casos]]
+entradas = [120, 121, 160, 161, -1]
+salida = '''
+Vehículos registrados: 3
+Infracciones leves: 1
+Infracciones graves: 1
+Infracciones gravísimas: 1
+Total en multas: $350000
+Velocidad máxima: 161 km/h
+Porcentaje de infractores: 100.0%
+'''
+
+[[casos]]
+entradas = [45, -3, -8, -1]
+salida = '''
+Lectura inválida
+Lectura inválida
+Sin vehículos registrados
+'''
+
+[[casos]]
+entradas = [30, 150, -1]
+salida = '''
+Vehículos registrados: 1
+Infracciones leves: 0
+Infracciones graves: 0
+Infracciones gravísimas: 1
+Total en multas: $200000
+Velocidad máxima: 150 km/h
+Porcentaje de infractores: 100.0%
+'''

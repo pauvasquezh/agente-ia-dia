@@ -1,0 +1,157 @@
+id = "natacion"
+titulo = "El entrenamiento de natación"
+enunciado = '''
+Cada sesión de entrenamiento en la piscina tiene dos partes. Primero el nadador hace una cantidad fija de largos y el entrenador cronometra cada uno. Después viene la recuperación: el entrenador le toma las pulsaciones al terminar y luego minuto a minuto, hasta que bajen de 100 o hasta que pasen diez minutos. Escribe un programa que pida la cantidad de largos, insistiendo hasta recibir una válida, luego el tiempo de cada largo, y después las pulsaciones al terminar y minuto a minuto.
+
+Reglas:
+- Cantidad de largos válida: un entero entre 1 y 20, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 20" y vuelve a pedirla.
+- Tiempo de un largo: un entero positivo en segundos. No se valida.
+- Mejor largo: el largo con el menor tiempo; si hay empate, el primero de ellos. Se informa su número (desde 1) y su tiempo.
+- Largo lento: un largo de más de 60 segundos.
+- Recuperación: después de los largos se ingresan las pulsaciones al terminar. Mientras sean 100 o más y no hayan pasado diez minutos, se pide la lectura del minuto siguiente. Cada lectura adicional es un minuto de recuperación.
+- Resultado de la recuperación: si las pulsaciones bajaron de 100, es completa y se informa en cuántos minutos. Si tras diez minutos siguen en 100 o más, es incompleta.
+
+Al terminar, el programa muestra exactamente estas cinco líneas. La última dice "Recuperación: completa en M minutos" o "Recuperación: incompleta tras 10 minutos".
+
+Tiempo total: 238 s
+Mejor largo: 3 con 50 s
+Largos lentos: 2
+Promedio por largo: 59.5 s
+Recuperación: completa en 3 minutos
+'''
+solucion = '''
+largos = int(input("Cantidad de largos: "))
+while largos < 1 or largos > 20:
+    print("Cantidad inválida: debe estar entre 1 y 20")
+    largos = int(input("Cantidad de largos: "))
+
+total = 0
+mejor_tiempo = 0
+mejor_largo = 0
+lentos = 0
+
+for largo in range(1, largos + 1):
+    tiempo = int(input(f"Tiempo del largo {largo} (s): "))
+    total += tiempo
+    if largo == 1 or tiempo < mejor_tiempo:
+        mejor_tiempo = tiempo
+        mejor_largo = largo
+    if tiempo > 60:
+        lentos += 1
+
+minutos = 0
+pulso = int(input("Pulsaciones al terminar: "))
+while pulso >= 100 and minutos < 10:
+    minutos += 1
+    pulso = int(input(f"Pulsaciones al minuto {minutos}: "))
+
+print(f"Tiempo total: {total} s")
+print(f"Mejor largo: {mejor_largo} con {mejor_tiempo} s")
+print(f"Largos lentos: {lentos}")
+print(f"Promedio por largo: {total / largos:.1f} s")
+if pulso < 100:
+    print(f"Recuperación: completa en {minutos} minutos")
+else:
+    print("Recuperación: incompleta tras 10 minutos")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la cantidad de largos y volver a pedirla mientras no esté entre 1 y 20." },
+    { componente = "ciclos", descripcion = "Pedir el tiempo de cada largo con un for que numere los largos desde 1, sumando el tiempo total." },
+    { componente = "condicionales", descripcion = "Recordar el menor tiempo y el número de su largo, quedándose con el primero si hay empate." },
+    { componente = "condicionales", descripcion = "Contar los largos de más de 60 segundos." },
+    { componente = "ciclos", descripcion = "Leer las pulsaciones al terminar y luego, con un while, las de cada minuto mientras sean 100 o más y no pasen diez minutos." },
+    { componente = "variables", descripcion = "Calcular el promedio por largo con un decimal y mostrar las cuatro primeras líneas del informe." },
+    { componente = "condicionales", descripcion = "Informar la recuperación como completa o incompleta según las últimas pulsaciones." },
+]
+
+[[casos]]
+entradas = [4, 55, 62, 50, 71, 150, 130, 110, 95]
+salida = '''
+Tiempo total: 238 s
+Mejor largo: 3 con 50 s
+Largos lentos: 2
+Promedio por largo: 59.5 s
+Recuperación: completa en 3 minutos
+'''
+
+[[casos]]
+entradas = [2, 48, 48, 90]
+salida = '''
+Tiempo total: 96 s
+Mejor largo: 1 con 48 s
+Largos lentos: 0
+Promedio por largo: 48.0 s
+Recuperación: completa en 0 minutos
+'''
+
+[[casos]]
+entradas = [0, 25, 3, 61, 61, 61, 140, 135, 130, 125, 120, 118, 115, 112, 110, 108, 105]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 20
+Cantidad inválida: debe estar entre 1 y 20
+Tiempo total: 183 s
+Mejor largo: 1 con 61 s
+Largos lentos: 3
+Promedio por largo: 61.0 s
+Recuperación: incompleta tras 10 minutos
+'''
+
+[[casos]]
+entradas = [1, 100, 99]
+salida = '''
+Tiempo total: 100 s
+Mejor largo: 1 con 100 s
+Largos lentos: 1
+Promedio por largo: 100.0 s
+Recuperación: completa en 0 minutos
+'''
+
+[[casos]]
+entradas = [5, 59, 60, 61, 58, 65, 120, 100, 99]
+salida = '''
+Tiempo total: 303 s
+Mejor largo: 4 con 58 s
+Largos lentos: 2
+Promedio por largo: 60.6 s
+Recuperación: completa en 2 minutos
+'''
+
+[[casos]]
+entradas = [1, 50, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 99]
+salida = '''
+Tiempo total: 50 s
+Mejor largo: 1 con 50 s
+Largos lentos: 0
+Promedio por largo: 50.0 s
+Recuperación: completa en 10 minutos
+'''
+
+[[casos]]
+entradas = [3, 70, 45, 45, 100, 99]
+salida = '''
+Tiempo total: 160 s
+Mejor largo: 2 con 45 s
+Largos lentos: 1
+Promedio por largo: 53.3 s
+Recuperación: completa en 1 minutos
+'''
+
+[[casos]]
+entradas = [2, 30, 31, 130, 101, 100, 98]
+salida = '''
+Tiempo total: 61 s
+Mejor largo: 1 con 30 s
+Largos lentos: 0
+Promedio por largo: 30.5 s
+Recuperación: completa en 3 minutos
+'''
+
+[[casos]]
+entradas = [20, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 99]
+salida = '''
+Tiempo total: 1200 s
+Mejor largo: 1 con 60 s
+Largos lentos: 0
+Promedio por largo: 60.0 s
+Recuperación: completa en 0 minutos
+'''

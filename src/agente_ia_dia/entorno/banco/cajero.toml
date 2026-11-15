@@ -1,0 +1,197 @@
+id = "cajero"
+titulo = "El cajero automático"
+enunciado = '''
+Un cajero automático tiene dos momentos: primero verifica la clave de la tarjeta, con un máximo de tres intentos, y después procesa los retiros que el cliente anunció. Escribe un programa que pida la clave hasta que sea correcta o se agoten los intentos, luego el saldo de la cuenta y la cantidad de retiros, y por último procese exactamente esa cantidad de retiros, de a uno. La clave correcta es 2468. Todos los montos son enteros.
+
+Reglas:
+- Clave: se pide hasta tres veces. Si es correcta, se pasa a la siguiente fase. Si es incorrecta, el programa muestra "Clave incorrecta" y vuelve a pedirla; al tercer intento incorrecto muestra solo "Tarjeta bloqueada" y el programa termina sin pedir nada más.
+- Saldo válido: un entero mayor o igual que 0. Si no lo es, el programa muestra "Saldo inválido: no puede ser negativo" y vuelve a pedirlo.
+- Cantidad de retiros válida: un entero entre 1 y 5, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 5" y vuelve a pedirla.
+- Monto inválido: un monto negativo o que no sea múltiplo de 1000 se rechaza con "Monto inválido".
+- Saldo insuficiente: si el monto es válido pero mayor que el saldo disponible, se rechaza con "Saldo insuficiente".
+- Retiro aceptado: se descuenta del saldo. Un retiro rechazado igual cuenta como uno de los retiros anunciados: no se pide un reemplazo.
+
+Al terminar la sesión, el programa muestra exactamente estas seis líneas. Si la tarjeta se bloquea, muestra solo "Tarjeta bloqueada".
+
+Retiros realizados: 1
+Rechazos por monto: 1
+Rechazos por saldo: 2
+Total retirado: $60000
+Mayor retiro: $60000
+Saldo final: $40000
+'''
+solucion = '''
+CLAVE_CORRECTA = 2468
+
+intentos = 0
+acceso = False
+bloqueada = False
+while not acceso and not bloqueada:
+    clave = int(input("Clave: "))
+    intentos += 1
+    if clave == CLAVE_CORRECTA:
+        acceso = True
+    elif intentos == 3:
+        bloqueada = True
+    else:
+        print("Clave incorrecta")
+
+if bloqueada:
+    print("Tarjeta bloqueada")
+else:
+    saldo = int(input("Saldo de la cuenta: "))
+    while saldo < 0:
+        print("Saldo inválido: no puede ser negativo")
+        saldo = int(input("Saldo de la cuenta: "))
+    cantidad = int(input("Cantidad de retiros: "))
+    while cantidad < 1 or cantidad > 5:
+        print("Cantidad inválida: debe estar entre 1 y 5")
+        cantidad = int(input("Cantidad de retiros: "))
+
+    realizados = 0
+    por_monto = 0
+    por_saldo = 0
+    retirado = 0
+    mayor = 0
+
+    for numero in range(1, cantidad + 1):
+        monto = int(input(f"Retiro {numero}, monto: "))
+        if monto < 0 or monto % 1000 != 0:
+            print("Monto inválido")
+            por_monto += 1
+        elif monto > saldo:
+            print("Saldo insuficiente")
+            por_saldo += 1
+        else:
+            saldo -= monto
+            retirado += monto
+            realizados += 1
+            if monto > mayor:
+                mayor = monto
+
+    print(f"Retiros realizados: {realizados}")
+    print(f"Rechazos por monto: {por_monto}")
+    print(f"Rechazos por saldo: {por_saldo}")
+    print(f"Total retirado: ${retirado}")
+    print(f"Mayor retiro: ${mayor}")
+    print(f"Saldo final: ${saldo}")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la clave con un while que termine cuando sea correcta o cuando se cumplan tres intentos." },
+    { componente = "condicionales", descripcion = "Mostrar \"Clave incorrecta\" en los dos primeros errores y \"Tarjeta bloqueada\" en el tercero, sin pedir nada más." },
+    { componente = "ciclos", descripcion = "Pedir el saldo y la cantidad de retiros, repitiendo cada pregunta mientras el valor no sea válido." },
+    { componente = "ciclos", descripcion = "Procesar exactamente la cantidad de retiros anunciada con un for, sin pedir reemplazo por los rechazados." },
+    { componente = "condicionales", descripcion = "Revisar primero si el monto es inválido, después si supera el saldo, y aceptar el retiro solo si pasa las dos revisiones." },
+    { componente = "variables", descripcion = "Con cada retiro aceptado, descontar el saldo, sumar al total retirado y actualizar el mayor retiro; con cada rechazo, contar su motivo." },
+    { componente = "variables", descripcion = "Mostrar las seis líneas del informe final." },
+]
+
+[[casos]]
+entradas = [2468, 500000, 2, 50000, 120000]
+salida = '''
+Retiros realizados: 2
+Rechazos por monto: 0
+Rechazos por saldo: 0
+Total retirado: $170000
+Mayor retiro: $120000
+Saldo final: $330000
+'''
+
+[[casos]]
+entradas = [1111, 2468, 100000, 4, 150000, 30500, 60000, 50000]
+salida = '''
+Clave incorrecta
+Saldo insuficiente
+Monto inválido
+Saldo insuficiente
+Retiros realizados: 1
+Rechazos por monto: 1
+Rechazos por saldo: 2
+Total retirado: $60000
+Mayor retiro: $60000
+Saldo final: $40000
+'''
+
+[[casos]]
+entradas = [1111, 2222, 3333]
+salida = '''
+Clave incorrecta
+Clave incorrecta
+Tarjeta bloqueada
+'''
+
+[[casos]]
+entradas = [2468, 250000, 3, 200000, 50000, 1000]
+salida = '''
+Saldo insuficiente
+Retiros realizados: 2
+Rechazos por monto: 0
+Rechazos por saldo: 1
+Total retirado: $250000
+Mayor retiro: $200000
+Saldo final: $0
+'''
+
+[[casos]]
+entradas = [2468, -5, 80000, 0, 6, 1, -1000]
+salida = '''
+Saldo inválido: no puede ser negativo
+Cantidad inválida: debe estar entre 1 y 5
+Cantidad inválida: debe estar entre 1 y 5
+Monto inválido
+Retiros realizados: 0
+Rechazos por monto: 1
+Rechazos por saldo: 0
+Total retirado: $0
+Mayor retiro: $0
+Saldo final: $80000
+'''
+
+[[casos]]
+entradas = [1111, 1111, 2468, 50000, 1, 50000]
+salida = '''
+Clave incorrecta
+Clave incorrecta
+Retiros realizados: 1
+Rechazos por monto: 0
+Rechazos por saldo: 0
+Total retirado: $50000
+Mayor retiro: $50000
+Saldo final: $0
+'''
+
+[[casos]]
+entradas = [2468, 0, 1, 1000]
+salida = '''
+Saldo insuficiente
+Retiros realizados: 0
+Rechazos por monto: 0
+Rechazos por saldo: 1
+Total retirado: $0
+Mayor retiro: $0
+Saldo final: $0
+'''
+
+[[casos]]
+entradas = [2468, 10000, 2, 10000, 10000]
+salida = '''
+Saldo insuficiente
+Retiros realizados: 1
+Rechazos por monto: 0
+Rechazos por saldo: 1
+Total retirado: $10000
+Mayor retiro: $10000
+Saldo final: $0
+'''
+
+[[casos]]
+entradas = [2468, 5000, 1, 4500]
+salida = '''
+Monto inválido
+Retiros realizados: 0
+Rechazos por monto: 1
+Rechazos por saldo: 0
+Total retirado: $0
+Mayor retiro: $0
+Saldo final: $5000
+'''

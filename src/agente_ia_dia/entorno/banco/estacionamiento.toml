@@ -1,0 +1,170 @@
+id = "estacionamiento"
+titulo = "El estacionamiento del campus"
+enunciado = '''
+El estacionamiento del campus cobra según el tipo de vehículo y el tiempo que estuvo estacionado. Escribe un programa que pida los registros del día, de a uno, hasta que se ingrese "fin" como tipo. Cada registro tiene el tipo de vehículo y los minutos que estuvo estacionado. El programa no sabe de antemano cuántos registros habrá.
+
+El programa debe definir y usar dos funciones:
+- es_valido(tipo, minutos): retorna True si el registro es válido y False si no.
+- tarifa(tipo, minutos): retorna el cobro en pesos de un registro válido. No muestra nada en pantalla.
+
+Reglas:
+- Registro válido: el tipo es exactamente "auto" o "moto" y los minutos son mayores que 0. Si no lo es, el programa muestra "Registro inválido", no lo cuenta como vehículo y sigue con el siguiente.
+- Tiempo gratis: los primeros 30 minutos no se cobran.
+- Cobro: pasados los 30 minutos gratis, cada bloque de 30 minutos, completo o empezado, cuesta $600 para un auto y $300 para una moto.
+- Tope diario: un auto nunca paga más de $6000 y una moto nunca paga más de $3000.
+- Por cada registro válido el programa muestra el tipo y el cobro, por ejemplo "auto: $1200".
+
+Al terminar, el programa muestra exactamente estas cuatro líneas:
+
+Vehículos: 3
+Sin cobro: 1
+Registros inválidos: 0
+Recaudación: $1800
+'''
+solucion = '''
+def es_valido(tipo, minutos):
+    return (tipo == "auto" or tipo == "moto") and minutos > 0
+
+
+def tarifa(tipo, minutos):
+    if minutos <= 30:
+        return 0
+    bloques = (minutos - 30) // 30
+    if (minutos - 30) % 30 != 0:
+        bloques += 1
+    if tipo == "auto":
+        valor = bloques * 600
+        tope = 6000
+    else:
+        valor = bloques * 300
+        tope = 3000
+    if valor > tope:
+        valor = tope
+    return valor
+
+
+vehiculos = 0
+sin_cobro = 0
+invalidos = 0
+recaudacion = 0
+
+tipo = input("Tipo (fin para terminar): ")
+while tipo != "fin":
+    minutos = int(input("Minutos: "))
+    if es_valido(tipo, minutos):
+        cobro = tarifa(tipo, minutos)
+        print(f"{tipo}: ${cobro}")
+        vehiculos += 1
+        recaudacion += cobro
+        if cobro == 0:
+            sin_cobro += 1
+    else:
+        print("Registro inválido")
+        invalidos += 1
+    tipo = input("Tipo (fin para terminar): ")
+
+print(f"Vehículos: {vehiculos}")
+print(f"Sin cobro: {sin_cobro}")
+print(f"Registros inválidos: {invalidos}")
+print(f"Recaudación: ${recaudacion}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir es_valido con sus dos parámetros, de modo que retorne True o False sin mostrar nada." },
+    { componente = "funciones", descripcion = "Definir tarifa con sus dos parámetros, de modo que retorne el cobro en vez de mostrarlo, y 0 si no pasa de 30 minutos." },
+    { componente = "variables", descripcion = "Dentro de tarifa, calcular cuántos bloques de 30 minutos, completos o empezados, hay después del tiempo gratis." },
+    { componente = "condicionales", descripcion = "Dentro de tarifa, elegir el valor del bloque y el tope según el tipo, y aplicar el tope." },
+    { componente = "ciclos", descripcion = "Leer registros hasta que el tipo sea \"fin\", pidiendo los minutos solo cuando el tipo no es \"fin\"." },
+    { componente = "funciones", descripcion = "En cada registro, llamar a es_valido y a tarifa con los argumentos en orden y usar lo que retornan." },
+    { componente = "variables", descripcion = "Llevar los contadores y la recaudación, y mostrar las cuatro líneas del informe final." },
+]
+
+[[casos]]
+entradas = ["auto", 45, "moto", 30, "auto", 90, "fin"]
+salida = '''
+auto: $600
+moto: $0
+auto: $1200
+Vehículos: 3
+Sin cobro: 1
+Registros inválidos: 0
+Recaudación: $1800
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Vehículos: 0
+Sin cobro: 0
+Registros inválidos: 0
+Recaudación: $0
+'''
+
+[[casos]]
+entradas = ["camion", 60, "auto", 0, "moto", 31, "fin"]
+salida = '''
+Registro inválido
+Registro inválido
+moto: $300
+Vehículos: 1
+Sin cobro: 0
+Registros inválidos: 2
+Recaudación: $300
+'''
+
+[[casos]]
+entradas = ["auto", 600, "moto", 600, "fin"]
+salida = '''
+auto: $6000
+moto: $3000
+Vehículos: 2
+Sin cobro: 0
+Registros inválidos: 0
+Recaudación: $9000
+'''
+
+[[casos]]
+entradas = ["auto", 30, "auto", 31, "auto", 60, "auto", 61, "fin"]
+salida = '''
+auto: $0
+auto: $600
+auto: $600
+auto: $1200
+Vehículos: 4
+Sin cobro: 1
+Registros inválidos: 0
+Recaudación: $2400
+'''
+
+[[casos]]
+entradas = ["moto", -5, "Auto", 50, "fin"]
+salida = '''
+Registro inválido
+Registro inválido
+Vehículos: 0
+Sin cobro: 0
+Registros inválidos: 2
+Recaudación: $0
+'''
+
+[[casos]]
+entradas = ["auto", 330, "auto", 331, "moto", 330, "fin"]
+salida = '''
+auto: $6000
+auto: $6000
+moto: $3000
+Vehículos: 3
+Sin cobro: 0
+Registros inválidos: 0
+Recaudación: $15000
+'''
+
+[[casos]]
+entradas = ["moto", 90, "moto", 91, "fin"]
+salida = '''
+moto: $600
+moto: $900
+Vehículos: 2
+Sin cobro: 0
+Registros inválidos: 0
+Recaudación: $1500
+'''

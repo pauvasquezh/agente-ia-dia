@@ -1,0 +1,166 @@
+id = "penales"
+titulo = "La definición a penales"
+enunciado = '''
+La final del campeonato escolar terminó empatada y se define a penales. Primero se patean cinco rondas fijas, un tiro por equipo en cada una. Si después de las cinco rondas siguen empatados, se pasa a muerte súbita: se juegan rondas adicionales, una por una, hasta que en una ronda un equipo anote y el otro no. Escribe un programa que pida el resultado de cada tiro, de a uno (equipo A y luego equipo B en cada ronda).
+
+Reglas:
+- Tiro: se ingresa el texto "gol" si el tiro fue gol. Cualquier otro texto se considera falla y no se valida.
+- Cinco rondas: se juegan siempre las cinco rondas completas, aunque la diferencia sea grande. Al terminar, el programa muestra "Marcador tras 5 rondas: A X - B Y".
+- Muerte súbita: si después de las cinco rondas el marcador está empatado, se juegan rondas adicionales mientras el empate se mantenga. En cada ronda patea A y luego B.
+- Ganador: el equipo con más goles cuando el marcador deja de estar empatado.
+- Rondas jugadas: las cinco rondas más las de muerte súbita.
+
+Después de la línea del marcador tras cinco rondas, el programa muestra exactamente estas cinco líneas:
+
+Marcador tras 5 rondas: A 4 - B 4
+Ganador: A
+Marcador final: A 5 - B 4
+Rondas de muerte súbita: 1
+Rondas jugadas: 6
+Goles totales: 9
+'''
+solucion = '''
+goles_a = 0
+goles_b = 0
+rondas = 0
+
+for ronda in range(1, 6):
+    tiro_a = input(f"Ronda {ronda}, equipo A (gol/falla): ")
+    tiro_b = input(f"Ronda {ronda}, equipo B (gol/falla): ")
+    if tiro_a == "gol":
+        goles_a += 1
+    if tiro_b == "gol":
+        goles_b += 1
+    rondas += 1
+
+print(f"Marcador tras 5 rondas: A {goles_a} - B {goles_b}")
+
+muerte_subita = 0
+while goles_a == goles_b:
+    rondas += 1
+    muerte_subita += 1
+    tiro_a = input(f"Ronda {rondas}, equipo A (gol/falla): ")
+    tiro_b = input(f"Ronda {rondas}, equipo B (gol/falla): ")
+    if tiro_a == "gol":
+        goles_a += 1
+    if tiro_b == "gol":
+        goles_b += 1
+
+if goles_a > goles_b:
+    print("Ganador: A")
+else:
+    print("Ganador: B")
+print(f"Marcador final: A {goles_a} - B {goles_b}")
+print(f"Rondas de muerte súbita: {muerte_subita}")
+print(f"Rondas jugadas: {rondas}")
+print(f"Goles totales: {goles_a + goles_b}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero los goles de cada equipo y el contador de rondas." },
+    { componente = "ciclos", descripcion = "Jugar exactamente cinco rondas con un for, pidiendo en cada una el tiro de A y luego el de B." },
+    { componente = "condicionales", descripcion = "Sumar un gol al equipo correcto solo cuando el texto es exactamente \"gol\"." },
+    { componente = "variables", descripcion = "Mostrar el marcador tras las cinco rondas, después del for y antes de la muerte súbita." },
+    { componente = "ciclos", descripcion = "Jugar rondas de muerte súbita con un while mientras el marcador siga empatado, pidiendo ambos tiros en cada una." },
+    { componente = "variables", descripcion = "Llevar por separado las rondas jugadas y las rondas de muerte súbita." },
+    { componente = "condicionales", descripcion = "Decidir el ganador después del while, comparando los goles." },
+    { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final, con los goles totales." },
+]
+
+[[casos]]
+entradas = ["gol", "gol", "gol", "falla", "gol", "gol", "falla", "gol", "gol", "gol", "gol", "falla"]
+salida = '''
+Marcador tras 5 rondas: A 4 - B 4
+Ganador: A
+Marcador final: A 5 - B 4
+Rondas de muerte súbita: 1
+Rondas jugadas: 6
+Goles totales: 9
+'''
+
+[[casos]]
+entradas = ["gol", "falla", "gol", "falla", "gol", "gol", "falla", "falla", "gol", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 4 - B 2
+Ganador: A
+Marcador final: A 4 - B 2
+Rondas de muerte súbita: 0
+Rondas jugadas: 5
+Goles totales: 6
+'''
+
+[[casos]]
+entradas = ["falla", "falla", "falla", "falla", "falla", "falla", "falla", "falla", "falla", "falla", "falla", "falla", "gol", "falla"]
+salida = '''
+Marcador tras 5 rondas: A 0 - B 0
+Ganador: A
+Marcador final: A 1 - B 0
+Rondas de muerte súbita: 2
+Rondas jugadas: 7
+Goles totales: 1
+'''
+
+[[casos]]
+entradas = ["gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "falla", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 5 - B 5
+Ganador: B
+Marcador final: A 7 - B 8
+Rondas de muerte súbita: 3
+Rondas jugadas: 8
+Goles totales: 15
+'''
+
+[[casos]]
+entradas = ["gol", "si", "afuera", "gol", "gol", "gol", "gol", "falla", "gol", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 4 - B 3
+Ganador: A
+Marcador final: A 4 - B 3
+Rondas de muerte súbita: 0
+Rondas jugadas: 5
+Goles totales: 7
+'''
+
+[[casos]]
+entradas = ["falla", "gol", "falla", "gol", "falla", "gol", "falla", "gol", "falla", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 0 - B 5
+Ganador: B
+Marcador final: A 0 - B 5
+Rondas de muerte súbita: 0
+Rondas jugadas: 5
+Goles totales: 5
+'''
+
+[[casos]]
+entradas = ["gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "gol", "falla", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 5 - B 5
+Ganador: B
+Marcador final: A 5 - B 6
+Rondas de muerte súbita: 1
+Rondas jugadas: 6
+Goles totales: 11
+'''
+
+[[casos]]
+entradas = ["gol", "gol", "falla", "falla", "gol", "gol", "falla", "falla", "gol", "gol", "falla", "falla", "gol", "gol", "falla", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 3 - B 3
+Ganador: B
+Marcador final: A 4 - B 5
+Rondas de muerte súbita: 3
+Rondas jugadas: 8
+Goles totales: 9
+'''
+
+[[casos]]
+entradas = ["Gol", "gol", "Gol", "gol", "Gol", "gol", "Gol", "gol", "Gol", "gol"]
+salida = '''
+Marcador tras 5 rondas: A 0 - B 5
+Ganador: B
+Marcador final: A 0 - B 5
+Rondas de muerte súbita: 0
+Rondas jugadas: 5
+Goles totales: 5
+'''
