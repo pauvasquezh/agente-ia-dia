@@ -52,7 +52,7 @@ El estudiante simulado reacciona al tipo de ayuda y no al texto, así que el LLM
 - Los experimentos principales (agente, líneas base y variante sin replanificación) corren solo con tipos de ayuda, sin llamar al LLM.
 - El verificador se evalúa por separado sobre un conjunto de pistas redactadas por el LLM, que incluye pistas pedidas a propósito para que revelen la solución. Se mide cuántas filtraciones detecta y cuántas pistas buenas rechaza por error.
 
-**Por confirmar:** la hipótesis H3 decía que sin verificador cae el desempeño en la postprueba. La propuesta es que H3 pase a referirse al verificador evaluado por separado, y que la variante del agente sin verificador quede como análisis secundario que usa la tasa de filtraciones medida en ese conjunto de pistas.
+Esto cambia la hipótesis H3, que decía que sin verificador cae el desempeño en la postprueba. Desde el 15 de noviembre de 2026, H3 se refiere al verificador evaluado por separado. La variante del agente sin verificador queda como análisis secundario y usa la tasa de filtraciones medida en ese conjunto de pistas.
 
 ### 2.4 El modelo del agente es distinto del simulador
 
