@@ -1,0 +1,222 @@
+id = "cuenta_luz"
+titulo = "La cuenta de la luz"
+enunciado = '''
+Una cooperativa eléctrica calcula la cuenta mensual de cada cliente según su consumo en kWh. Escribe un programa que pida, cliente por cliente, el consumo del mes y los días de atraso en el pago, muestre el total a pagar y pregunte si hay otra cuenta. Siempre se emite al menos una cuenta. El programa no sabe de antemano cuántas cuentas habrá.
+
+El programa debe definir y usar dos funciones:
+- valor_consumo(kwh): retorna el valor en pesos de la energía consumida. No muestra nada en pantalla.
+- total_a_pagar(kwh, dias_atraso): retorna el total de la cuenta. Debe usar valor_consumo. No muestra nada en pantalla.
+
+Reglas:
+- Consumo válido: un entero mayor o igual que 0. Si es negativo, el programa muestra "Consumo inválido: no puede ser negativo" y vuelve a pedirlo.
+- Valor del consumo: los primeros 100 kWh cuestan $100 cada uno; los kWh desde el 101 hasta el 300 cuestan $150 cada uno; los kWh sobre 300 cuestan $200 cada uno. Cada kWh se cobra al precio de su tramo.
+- Total a pagar: un cargo fijo de $1000 más el valor del consumo. Si hay uno o más días de atraso, se suma un recargo de $2000.
+- Por cada cuenta el programa muestra el total, por ejemplo "Total a pagar: $9000".
+- Otra cuenta: después de cada cuenta el programa pregunta si hay otra. Solo la respuesta "s" continúa; cualquier otra termina.
+
+Al terminar, el programa muestra exactamente estas cuatro líneas:
+
+Cuentas emitidas: 3
+Cuentas con atraso: 1
+Recaudación: $105500
+Cuenta más alta: $61000
+'''
+solucion = '''
+CARGO_FIJO = 1000
+
+
+def valor_consumo(kwh):
+    if kwh <= 100:
+        return kwh * 100
+    elif kwh <= 300:
+        return 100 * 100 + (kwh - 100) * 150
+    else:
+        return 100 * 100 + 200 * 150 + (kwh - 300) * 200
+
+
+def total_a_pagar(kwh, dias_atraso):
+    total = CARGO_FIJO + valor_consumo(kwh)
+    if dias_atraso > 0:
+        total += 2000
+    return total
+
+
+cuentas = 0
+atrasadas = 0
+recaudacion = 0
+mayor = 0
+
+seguir = "s"
+while seguir == "s":
+    kwh = int(input("Consumo (kWh): "))
+    while kwh < 0:
+        print("Consumo inválido: no puede ser negativo")
+        kwh = int(input("Consumo (kWh): "))
+    dias = int(input("Días de atraso: "))
+    total = total_a_pagar(kwh, dias)
+    print(f"Total a pagar: ${total}")
+    cuentas += 1
+    recaudacion += total
+    if dias > 0:
+        atrasadas += 1
+    if total > mayor:
+        mayor = total
+    seguir = input("¿Otra cuenta? (s/n): ")
+
+print(f"Cuentas emitidas: {cuentas}")
+print(f"Cuentas con atraso: {atrasadas}")
+print(f"Recaudación: ${recaudacion}")
+print(f"Cuenta más alta: ${mayor}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir valor_consumo con su parámetro, de modo que retorne el valor en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de valor_consumo, separar los tres tramos y cobrar cada kWh al precio de su tramo." },
+    { componente = "funciones", descripcion = "Definir total_a_pagar de modo que llame a valor_consumo, sume el cargo fijo y retorne el total." },
+    { componente = "condicionales", descripcion = "Dentro de total_a_pagar, sumar el recargo solo cuando hay uno o más días de atraso." },
+    { componente = "ciclos", descripcion = "Repetir con un while mientras la respuesta sea \"s\", emitiendo siempre al menos una cuenta." },
+    { componente = "ciclos", descripcion = "Volver a pedir el consumo mientras sea negativo." },
+    { componente = "funciones", descripcion = "Con cada cuenta, llamar a total_a_pagar con los argumentos en orden y usar lo que retorna." },
+    { componente = "variables", descripcion = "Llevar las cuentas emitidas, las atrasadas, la recaudación y la cuenta más alta, y mostrar las cuatro líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el valor del primer tramo dentro de valor_consumo en vez de retornarlo."
+correcto = 'return kwh * 100'
+errado = 'print(kwh * 100)'
+
+[[errores]]
+paso = 2
+descripcion = "Cobrar todo el consumo al precio del segundo tramo."
+correcto = 'return 100 * 100 + (kwh - 100) * 150'
+errado = 'return kwh * 150'
+
+[[errores]]
+paso = 2
+descripcion = "Cobrar todo el consumo al precio del tercer tramo."
+correcto = 'return 100 * 100 + 200 * 150 + (kwh - 300) * 200'
+errado = 'return kwh * 200'
+
+[[errores]]
+paso = 3
+descripcion = "Olvidar el cargo fijo."
+correcto = 'total = CARGO_FIJO + valor_consumo(kwh)'
+errado = 'total = valor_consumo(kwh)'
+
+[[errores]]
+paso = 3
+descripcion = "Mostrar el total dentro de total_a_pagar en vez de retornarlo."
+correcto = '    return total'
+errado = '    print(total)'
+
+[[errores]]
+paso = 4
+descripcion = "Aplicar el recargo también cuando no hay atraso."
+correcto = 'if dias_atraso > 0:'
+errado = 'if dias_atraso >= 0:'
+
+[[errores]]
+paso = 5
+descripcion = "Invertir la condición del ciclo, de modo que no se emite ninguna cuenta."
+correcto = 'while seguir == "s":'
+errado = 'while seguir != "s":'
+
+[[errores]]
+paso = 6
+descripcion = "Rechazar el consumo 0."
+correcto = 'while kwh < 0:'
+errado = 'while kwh <= 0:'
+
+[[errores]]
+paso = 7
+descripcion = "Llamar a total_a_pagar con los argumentos en el orden contrario."
+correcto = 'total = total_a_pagar(kwh, dias)'
+errado = 'total = total_a_pagar(dias, kwh)'
+
+[[casos]]
+entradas = [80, 0, "s", 250, 3, "s", 400, 0, "n"]
+salida = '''
+Total a pagar: $9000
+Total a pagar: $35500
+Total a pagar: $61000
+Cuentas emitidas: 3
+Cuentas con atraso: 1
+Recaudación: $105500
+Cuenta más alta: $61000
+'''
+
+[[casos]]
+entradas = [100, 0, "n"]
+salida = '''
+Total a pagar: $11000
+Cuentas emitidas: 1
+Cuentas con atraso: 0
+Recaudación: $11000
+Cuenta más alta: $11000
+'''
+
+[[casos]]
+entradas = [-20, -1, 300, 5, "n"]
+salida = '''
+Consumo inválido: no puede ser negativo
+Consumo inválido: no puede ser negativo
+Total a pagar: $43000
+Cuentas emitidas: 1
+Cuentas con atraso: 1
+Recaudación: $43000
+Cuenta más alta: $43000
+'''
+
+[[casos]]
+entradas = [0, 0, "s", 0, 1, "n"]
+salida = '''
+Total a pagar: $1000
+Total a pagar: $3000
+Cuentas emitidas: 2
+Cuentas con atraso: 1
+Recaudación: $4000
+Cuenta más alta: $3000
+'''
+
+[[casos]]
+entradas = [150, 0, "x"]
+salida = '''
+Total a pagar: $18500
+Cuentas emitidas: 1
+Cuentas con atraso: 0
+Recaudación: $18500
+Cuenta más alta: $18500
+'''
+
+[[casos]]
+entradas = [301, 0, "s", 101, 0, "s", 99, 2, "n"]
+salida = '''
+Total a pagar: $41200
+Total a pagar: $11150
+Total a pagar: $12900
+Cuentas emitidas: 3
+Cuentas con atraso: 1
+Recaudación: $65250
+Cuenta más alta: $41200
+'''
+
+[[casos]]
+entradas = [500, 10, "s", 500, 0, "n"]
+salida = '''
+Total a pagar: $83000
+Total a pagar: $81000
+Cuentas emitidas: 2
+Cuentas con atraso: 1
+Recaudación: $164000
+Cuenta más alta: $83000
+'''
+
+[[casos]]
+entradas = [120, 1, "S"]
+salida = '''
+Total a pagar: $16000
+Cuentas emitidas: 1
+Cuentas con atraso: 1
+Recaudación: $16000
+Cuenta más alta: $16000
+'''

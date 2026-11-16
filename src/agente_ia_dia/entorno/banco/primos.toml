@@ -1,0 +1,223 @@
+id = "primos"
+titulo = "Los primos del rango"
+enunciado = '''
+Un número primo es un entero mayor que 1 que solo se puede dividir exactamente por 1 y por sí mismo. Dos primos son gemelos cuando su diferencia es 2, como 11 y 13. Escribe un programa que pida el inicio y el final de un rango, insistiendo con el final hasta que no sea menor que el inicio, y que muestre los primos del rango, incluidos ambos extremos.
+
+El programa debe definir y usar una función:
+- es_primo(numero): retorna True si el número es primo y False si no. No muestra nada en pantalla.
+
+Reglas:
+- Rango válido: el final debe ser mayor o igual que el inicio. Si no lo es, el programa muestra "Rango inválido: el final no puede ser menor que el inicio" y vuelve a pedir solo el final.
+- Los números menores que 2 no son primos, incluidos los negativos.
+- Por cada primo del rango, de menor a mayor, el programa muestra una línea como "Primo: 11".
+- Par de primos gemelos: dos primos seguidos del rango cuya diferencia es 2.
+
+Al terminar, si el rango tiene al menos un primo, el programa muestra exactamente estas cuatro líneas. Si no tiene ninguno, muestra solo "Sin primos en el rango".
+
+Cantidad de primos: 8
+Suma de los primos: 77
+Mayor primo: 19
+Pares de primos gemelos: 4
+'''
+solucion = '''
+def es_primo(numero):
+    if numero < 2:
+        return False
+    divisor = 2
+    while divisor < numero:
+        if numero % divisor == 0:
+            return False
+        divisor += 1
+    return True
+
+
+desde = int(input("Desde: "))
+hasta = int(input("Hasta: "))
+while hasta < desde:
+    print("Rango inválido: el final no puede ser menor que el inicio")
+    hasta = int(input("Hasta: "))
+
+cantidad = 0
+suma = 0
+ultimo = 0
+gemelos = 0
+
+for numero in range(desde, hasta + 1):
+    if es_primo(numero):
+        print(f"Primo: {numero}")
+        if cantidad > 0 and numero - ultimo == 2:
+            gemelos += 1
+        cantidad += 1
+        suma += numero
+        ultimo = numero
+
+if cantidad == 0:
+    print("Sin primos en el rango")
+else:
+    print(f"Cantidad de primos: {cantidad}")
+    print(f"Suma de los primos: {suma}")
+    print(f"Mayor primo: {ultimo}")
+    print(f"Pares de primos gemelos: {gemelos}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir es_primo con su parámetro, de modo que retorne True o False sin mostrar nada." },
+    { componente = "condicionales", descripcion = "Dentro de es_primo, responder que los números menores que 2 no son primos." },
+    { componente = "ciclos", descripcion = "Dentro de es_primo, probar con un while los divisores desde 2 hasta el anterior al número, y retornar False con el primero que lo divida." },
+    { componente = "ciclos", descripcion = "Pedir el inicio y el final, y volver a pedir el final mientras sea menor que el inicio." },
+    { componente = "ciclos", descripcion = "Recorrer con un for todos los números del rango, incluidos el inicio y el final." },
+    { componente = "funciones", descripcion = "Con cada número, llamar a es_primo y usar lo que retorna para decidir si se muestra." },
+    { componente = "variables", descripcion = "Con cada primo, contar, sumar y recordarlo como el último primo." },
+    { componente = "condicionales", descripcion = "Contar un par de gemelos cuando el primo y el anterior se diferencian en 2, solo si ya hubo un primo antes." },
+    { componente = "condicionales", descripcion = "Mostrar el informe de cuatro líneas, o \"Sin primos en el rango\" si no hubo ninguno." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar True dentro de es_primo en vez de retornarlo."
+correcto = '    return True'
+errado = '    print(True)'
+
+[[errores]]
+paso = 2
+descripcion = "Tratar el 1 como primo."
+correcto = 'if numero < 2:'
+errado = 'if numero < 1:'
+
+[[errores]]
+paso = 2
+descripcion = "Tratar el 2 como no primo."
+correcto = 'if numero < 2:'
+errado = 'if numero <= 2:'
+
+[[errores]]
+paso = 3
+descripcion = "Partir probando con el divisor 1, que divide a todos los números."
+correcto = 'divisor = 2'
+errado = 'divisor = 1'
+
+[[errores]]
+paso = 3
+descripcion = "Probar también el propio número como divisor."
+correcto = 'while divisor < numero:'
+errado = 'while divisor <= numero:'
+
+[[errores]]
+paso = 4
+descripcion = "Rechazar el rango de un solo número."
+correcto = 'while hasta < desde:'
+errado = 'while hasta <= desde:'
+
+[[errores]]
+paso = 5
+descripcion = "Dejar fuera del recorrido el final del rango."
+correcto = 'range(desde, hasta + 1)'
+errado = 'range(desde, hasta)'
+
+[[errores]]
+paso = 6
+descripcion = "Nombrar la función sin llamarla, de modo que la condición siempre se cumple."
+correcto = 'if es_primo(numero):'
+errado = 'if es_primo:'
+
+[[errores]]
+paso = 8
+descripcion = "Comparar el primer primo con el valor inicial 0, de modo que el 2 cuenta como gemelo."
+correcto = 'if cantidad > 0 and numero - ultimo == 2:'
+errado = 'if numero - ultimo == 2:'
+
+[[casos]]
+entradas = [1, 20]
+salida = '''
+Primo: 2
+Primo: 3
+Primo: 5
+Primo: 7
+Primo: 11
+Primo: 13
+Primo: 17
+Primo: 19
+Cantidad de primos: 8
+Suma de los primos: 77
+Mayor primo: 19
+Pares de primos gemelos: 4
+'''
+
+[[casos]]
+entradas = [10, 5, 8, 13]
+salida = '''
+Rango inválido: el final no puede ser menor que el inicio
+Rango inválido: el final no puede ser menor que el inicio
+Primo: 11
+Primo: 13
+Cantidad de primos: 2
+Suma de los primos: 24
+Mayor primo: 13
+Pares de primos gemelos: 1
+'''
+
+[[casos]]
+entradas = [24, 28]
+salida = '''
+Sin primos en el rango
+'''
+
+[[casos]]
+entradas = [7, 7]
+salida = '''
+Primo: 7
+Cantidad de primos: 1
+Suma de los primos: 7
+Mayor primo: 7
+Pares de primos gemelos: 0
+'''
+
+[[casos]]
+entradas = [2, 2]
+salida = '''
+Primo: 2
+Cantidad de primos: 1
+Suma de los primos: 2
+Mayor primo: 2
+Pares de primos gemelos: 0
+'''
+
+[[casos]]
+entradas = [-5, 3]
+salida = '''
+Primo: 2
+Primo: 3
+Cantidad de primos: 2
+Suma de los primos: 5
+Mayor primo: 3
+Pares de primos gemelos: 0
+'''
+
+[[casos]]
+entradas = [14, 17]
+salida = '''
+Primo: 17
+Cantidad de primos: 1
+Suma de los primos: 17
+Mayor primo: 17
+Pares de primos gemelos: 0
+'''
+
+[[casos]]
+entradas = [90, 110]
+salida = '''
+Primo: 97
+Primo: 101
+Primo: 103
+Primo: 107
+Primo: 109
+Cantidad de primos: 5
+Suma de los primos: 517
+Mayor primo: 109
+Pares de primos gemelos: 2
+'''
+
+[[casos]]
+entradas = [0, 1]
+salida = '''
+Sin primos en el rango
+'''

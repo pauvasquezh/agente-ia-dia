@@ -1,0 +1,235 @@
+id = "cine"
+titulo = "La boletería del cine"
+enunciado = '''
+La boletería de un cine vende las entradas de un grupo en una sola compra. Escribe un programa que pida el día de la función y la cantidad de personas del grupo, luego la edad de cada persona, y al final cobre el total: pide con cuánto paga el grupo y, mientras el dinero no alcance, pide más.
+
+El programa debe definir y usar dos funciones:
+- pedir_edad(numero): pide la edad de la persona con ese número, insistiendo hasta recibir una válida, y la retorna.
+- precio(edad, dia): retorna el precio en pesos de la entrada. No muestra nada en pantalla.
+
+Reglas:
+- Día y cantidad de personas: no se validan.
+- Edad válida: un entero entre 0 y 110, ambos incluidos. Si no lo es, el programa muestra "Edad inválida" y vuelve a pedirla.
+- Precio: la entrada general cuesta $5000. Los menores de 12 años y las personas de 65 años o más pagan $3000.
+- Miércoles: si el día es exactamente "miercoles", todas las entradas cuestan la mitad.
+- Por cada persona el programa muestra su número (desde 1) y su precio, por ejemplo "Persona 1: $5000".
+- Entrada rebajada: la que cuesta menos de $5000.
+- Después de las personas, el programa muestra el total y las entradas rebajadas, y recién entonces pide el pago.
+- Pago: si lo entregado no alcanza, el programa muestra cuánto falta, por ejemplo "Faltan $3000", y pide más dinero, que se suma a lo ya entregado.
+
+Después de las líneas de cada persona, el programa muestra exactamente estas tres líneas, con los mensajes de "Faltan" que correspondan antes del vuelto:
+
+Total: $11000
+Entradas rebajadas: 2
+Vuelto: $4000
+'''
+solucion = '''
+def pedir_edad(numero):
+    edad = int(input(f"Edad de la persona {numero}: "))
+    while edad < 0 or edad > 110:
+        print("Edad inválida")
+        edad = int(input(f"Edad de la persona {numero}: "))
+    return edad
+
+
+def precio(edad, dia):
+    if edad < 12 or edad >= 65:
+        valor = 3000
+    else:
+        valor = 5000
+    if dia == "miercoles":
+        valor = valor // 2
+    return valor
+
+
+dia = input("Día de la función: ")
+personas = int(input("Cantidad de personas: "))
+
+total = 0
+rebajadas = 0
+
+for numero in range(1, personas + 1):
+    edad = pedir_edad(numero)
+    valor = precio(edad, dia)
+    print(f"Persona {numero}: ${valor}")
+    total += valor
+    if valor < 5000:
+        rebajadas += 1
+
+print(f"Total: ${total}")
+print(f"Entradas rebajadas: {rebajadas}")
+
+pago = int(input("Paga con: "))
+while pago < total:
+    print(f"Faltan ${total - pago}")
+    pago += int(input("Paga con: "))
+
+print(f"Vuelto: ${pago - total}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir pedir_edad con su parámetro, de modo que retorne la edad válida." },
+    { componente = "ciclos", descripcion = "Dentro de pedir_edad, volver a pedir la edad mientras no esté entre 0 y 110." },
+    { componente = "funciones", descripcion = "Definir precio con sus dos parámetros, de modo que retorne el valor en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de precio, elegir el valor según la edad y dejarlo en la mitad si el día es \"miercoles\"." },
+    { componente = "ciclos", descripcion = "Recorrer a las personas con un for que las numere desde 1." },
+    { componente = "funciones", descripcion = "Con cada persona, llamar a pedir_edad y a precio con los argumentos en orden y usar lo que retornan." },
+    { componente = "condicionales", descripcion = "Sumar cada precio al total y contar las entradas de menos de $5000." },
+    { componente = "ciclos", descripcion = "Pedir el pago y, mientras no alcance, mostrar cuánto falta y sumar lo que se entregue." },
+    { componente = "variables", descripcion = "Mostrar el total y las entradas rebajadas antes del pago, y el vuelto al final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar la edad dentro de pedir_edad en vez de retornarla."
+correcto = '    return edad'
+errado = '    print(edad)'
+
+[[errores]]
+paso = 2
+descripcion = "Unir con and las dos condiciones de la edad, de modo que ninguna se rechaza."
+correcto = 'while edad < 0 or edad > 110:'
+errado = 'while edad < 0 and edad > 110:'
+
+[[errores]]
+paso = 3
+descripcion = "Mostrar el precio dentro de precio en vez de retornarlo."
+correcto = '    return valor'
+errado = '    print(valor)'
+
+[[errores]]
+paso = 4
+descripcion = "Cobrar la entrada general a la persona de exactamente 65 años."
+correcto = 'edad >= 65:'
+errado = 'edad > 65:'
+
+[[errores]]
+paso = 4
+descripcion = "Cobrar la entrada rebajada a la persona de exactamente 12 años."
+correcto = 'if edad < 12 or'
+errado = 'if edad <= 12 or'
+
+[[errores]]
+paso = 5
+descripcion = "Numerar a las personas desde 0."
+correcto = 'range(1, personas + 1)'
+errado = 'range(personas)'
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a precio con los argumentos en el orden contrario."
+correcto = 'valor = precio(edad, dia)'
+errado = 'valor = precio(dia, edad)'
+
+[[errores]]
+paso = 7
+descripcion = "Contar la entrada general como rebajada."
+correcto = 'if valor < 5000:'
+errado = 'if valor <= 5000:'
+
+[[errores]]
+paso = 8
+descripcion = "Reemplazar el pago por lo último entregado en vez de sumarlo."
+correcto = 'pago += int(input("Paga con: "))'
+errado = 'pago = int(input("Paga con: "))'
+
+[[errores]]
+paso = 8
+descripcion = "Seguir pidiendo dinero cuando el pago es exacto."
+correcto = 'while pago < total:'
+errado = 'while pago <= total:'
+
+[[errores]]
+paso = 9
+descripcion = "Calcular el vuelto al revés."
+correcto = 'pago - total'
+errado = 'total - pago'
+
+[[casos]]
+entradas = ["sabado", 3, 30, 8, 70, 15000]
+salida = '''
+Persona 1: $5000
+Persona 2: $3000
+Persona 3: $3000
+Total: $11000
+Entradas rebajadas: 2
+Vuelto: $4000
+'''
+
+[[casos]]
+entradas = ["miercoles", 2, 40, 10, 4000]
+salida = '''
+Persona 1: $2500
+Persona 2: $1500
+Total: $4000
+Entradas rebajadas: 2
+Vuelto: $0
+'''
+
+[[casos]]
+entradas = ["viernes", 2, -3, 200, 12, 65, 5000, 2000, 1000]
+salida = '''
+Edad inválida
+Edad inválida
+Persona 1: $5000
+Persona 2: $3000
+Total: $8000
+Entradas rebajadas: 1
+Faltan $3000
+Faltan $1000
+Vuelto: $0
+'''
+
+[[casos]]
+entradas = ["domingo", 1, 11, 10000]
+salida = '''
+Persona 1: $3000
+Total: $3000
+Entradas rebajadas: 1
+Vuelto: $7000
+'''
+
+[[casos]]
+entradas = ["Miercoles", 1, 64, 5000]
+salida = '''
+Persona 1: $5000
+Total: $5000
+Entradas rebajadas: 0
+Vuelto: $0
+'''
+
+[[casos]]
+entradas = ["martes", 4, 0, 110, 12, 64, 10000, 10000]
+salida = '''
+Persona 1: $3000
+Persona 2: $3000
+Persona 3: $5000
+Persona 4: $5000
+Total: $16000
+Entradas rebajadas: 2
+Faltan $6000
+Vuelto: $4000
+'''
+
+[[casos]]
+entradas = ["miercoles", 3, 65, 66, 5, 1000, 1000, 5000]
+salida = '''
+Persona 1: $1500
+Persona 2: $1500
+Persona 3: $1500
+Total: $4500
+Entradas rebajadas: 3
+Faltan $3500
+Faltan $2500
+Vuelto: $2500
+'''
+
+[[casos]]
+entradas = ["jueves", 2, 111, 20, 20, 12000]
+salida = '''
+Edad inválida
+Persona 1: $5000
+Persona 2: $5000
+Total: $10000
+Entradas rebajadas: 0
+Vuelto: $2000
+'''

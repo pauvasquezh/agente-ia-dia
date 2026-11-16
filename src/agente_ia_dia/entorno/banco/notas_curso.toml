@@ -1,0 +1,249 @@
+id = "notas_curso"
+titulo = "La situación final del curso"
+enunciado = '''
+Al cierre del semestre, la profesora de una sección necesita saber la situación final de cada estudiante. Escribe un programa que pida la cantidad de estudiantes, insistiendo hasta recibir una válida, y luego, para cada estudiante, sus tres puntajes (certamen 1, certamen 2 y controles) y su porcentaje de asistencia.
+
+El programa debe definir y usar dos funciones:
+- puntaje_final(certamen_1, certamen_2, controles): retorna el puntaje final del estudiante. No muestra nada en pantalla.
+- situacion(puntaje, asistencia): retorna el texto "aprobado", "examen" o "reprobado". No muestra nada en pantalla.
+
+Reglas:
+- Cantidad válida: un entero entre 1 y 40, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 40" y vuelve a pedirla.
+- Puntajes y asistencia: enteros entre 0 y 100. No se validan.
+- Puntaje final: cada certamen vale el 30% y los controles valen el 40%.
+- Reprobado: asistencia menor que 75 o puntaje final menor que 40.
+- Aprobado: no está reprobado y su puntaje final es 60 o más.
+- Examen: no está reprobado y su puntaje final es menor que 60.
+- Por cada estudiante el programa muestra su número (desde 1), su puntaje final con un decimal y su situación, por ejemplo "Estudiante 1: 81.0 puntos, aprobado".
+- Mejor puntaje: el puntaje final más alto y el número de su estudiante; si hay empate, el primero de ellos.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Aprobados: 1
+A examen: 1
+Reprobados: 1
+Promedio del curso: 54.3
+Mejor puntaje: 81.0 del estudiante 1
+'''
+solucion = '''
+def puntaje_final(certamen_1, certamen_2, controles):
+    return (certamen_1 * 30 + certamen_2 * 30 + controles * 40) / 100
+
+
+def situacion(puntaje, asistencia):
+    if asistencia < 75 or puntaje < 40:
+        return "reprobado"
+    elif puntaje >= 60:
+        return "aprobado"
+    else:
+        return "examen"
+
+
+estudiantes = int(input("Cantidad de estudiantes: "))
+while estudiantes < 1 or estudiantes > 40:
+    print("Cantidad inválida: debe estar entre 1 y 40")
+    estudiantes = int(input("Cantidad de estudiantes: "))
+
+aprobados = 0
+a_examen = 0
+reprobados = 0
+suma = 0
+mejor = 0
+numero_mejor = 0
+
+for numero in range(1, estudiantes + 1):
+    certamen_1 = int(input(f"Estudiante {numero}, certamen 1: "))
+    certamen_2 = int(input(f"Estudiante {numero}, certamen 2: "))
+    controles = int(input(f"Estudiante {numero}, controles: "))
+    asistencia = int(input(f"Estudiante {numero}, asistencia: "))
+    puntaje = puntaje_final(certamen_1, certamen_2, controles)
+    resultado = situacion(puntaje, asistencia)
+    print(f"Estudiante {numero}: {puntaje:.1f} puntos, {resultado}")
+    suma += puntaje
+    if resultado == "aprobado":
+        aprobados += 1
+    elif resultado == "examen":
+        a_examen += 1
+    else:
+        reprobados += 1
+    if numero == 1 or puntaje > mejor:
+        mejor = puntaje
+        numero_mejor = numero
+
+print(f"Aprobados: {aprobados}")
+print(f"A examen: {a_examen}")
+print(f"Reprobados: {reprobados}")
+print(f"Promedio del curso: {suma / estudiantes:.1f}")
+print(f"Mejor puntaje: {mejor:.1f} del estudiante {numero_mejor}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir puntaje_final con sus tres parámetros, de modo que retorne el puntaje en vez de mostrarlo." },
+    { componente = "variables", descripcion = "Dentro de puntaje_final, ponderar cada certamen con 30% y los controles con 40%." },
+    { componente = "funciones", descripcion = "Definir situacion con sus dos parámetros, de modo que retorne el texto en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de situacion, revisar primero si está reprobado por asistencia o por puntaje, y después separar aprobado de examen." },
+    { componente = "ciclos", descripcion = "Pedir la cantidad de estudiantes y volver a pedirla mientras no esté entre 1 y 40." },
+    { componente = "ciclos", descripcion = "Pedir los cuatro datos de cada estudiante con un for que los numere desde 1." },
+    { componente = "funciones", descripcion = "Con cada estudiante, llamar a puntaje_final y a situacion con los argumentos en orden y usar lo que retornan." },
+    { componente = "condicionales", descripcion = "Contar al estudiante según su situación y recordar el mejor puntaje con su número, quedándose con el primero si hay empate." },
+    { componente = "variables", descripcion = "Calcular el promedio del curso con un decimal y mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el puntaje dentro de puntaje_final en vez de retornarlo."
+correcto = 'return (certamen_1 * 30 + certamen_2 * 30 + controles * 40) / 100'
+errado = 'print((certamen_1 * 30 + certamen_2 * 30 + controles * 40) / 100)'
+
+[[errores]]
+paso = 2
+descripcion = "Calcular el promedio simple de los tres puntajes, sin ponderar."
+correcto = '(certamen_1 * 30 + certamen_2 * 30 + controles * 40) / 100'
+errado = '(certamen_1 + certamen_2 + controles) / 3'
+
+[[errores]]
+paso = 3
+descripcion = "Mostrar «aprobado» dentro de situacion en vez de retornarlo."
+correcto = 'return "aprobado"'
+errado = 'print("aprobado")'
+
+[[errores]]
+paso = 4
+descripcion = "Unir con and las dos causas de reprobación."
+correcto = 'if asistencia < 75 or puntaje < 40:'
+errado = 'if asistencia < 75 and puntaje < 40:'
+
+[[errores]]
+paso = 4
+descripcion = "Dejar fuera de los aprobados el puntaje de exactamente 60."
+correcto = 'elif puntaje >= 60:'
+errado = 'elif puntaje > 60:'
+
+[[errores]]
+paso = 5
+descripcion = "Unir con and las dos condiciones de la cantidad de estudiantes, de modo que ninguna se rechaza."
+correcto = 'while estudiantes < 1 or estudiantes > 40:'
+errado = 'while estudiantes < 1 and estudiantes > 40:'
+
+[[errores]]
+paso = 6
+descripcion = "Numerar a los estudiantes desde 0."
+correcto = 'range(1, estudiantes + 1)'
+errado = 'range(estudiantes)'
+
+[[errores]]
+paso = 7
+descripcion = "Llamar a situacion con los argumentos en el orden contrario."
+correcto = 'resultado = situacion(puntaje, asistencia)'
+errado = 'resultado = situacion(asistencia, puntaje)'
+
+[[errores]]
+paso = 8
+descripcion = "Comparar con >= el mejor puntaje, de modo que con empate queda el último estudiante."
+correcto = 'puntaje > mejor:'
+errado = 'puntaje >= mejor:'
+
+[[errores]]
+paso = 9
+descripcion = "Mostrar el promedio del curso sin dejarlo en un decimal."
+correcto = 'suma / estudiantes:.1f'
+errado = 'suma / estudiantes'
+
+[[casos]]
+entradas = [3, 80, 70, 90, 90, 50, 40, 60, 80, 30, 20, 40, 100]
+salida = '''
+Estudiante 1: 81.0 puntos, aprobado
+Estudiante 2: 51.0 puntos, examen
+Estudiante 3: 31.0 puntos, reprobado
+Aprobados: 1
+A examen: 1
+Reprobados: 1
+Promedio del curso: 54.3
+Mejor puntaje: 81.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [0, 41, 2, 60, 60, 60, 75, 60, 60, 60, 74]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 40
+Cantidad inválida: debe estar entre 1 y 40
+Estudiante 1: 60.0 puntos, aprobado
+Estudiante 2: 60.0 puntos, reprobado
+Aprobados: 1
+A examen: 0
+Reprobados: 1
+Promedio del curso: 60.0
+Mejor puntaje: 60.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [1, 40, 40, 40, 100]
+salida = '''
+Estudiante 1: 40.0 puntos, examen
+Aprobados: 0
+A examen: 1
+Reprobados: 0
+Promedio del curso: 40.0
+Mejor puntaje: 40.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [2, 70, 70, 70, 80, 70, 70, 70, 80]
+salida = '''
+Estudiante 1: 70.0 puntos, aprobado
+Estudiante 2: 70.0 puntos, aprobado
+Aprobados: 2
+A examen: 0
+Reprobados: 0
+Promedio del curso: 70.0
+Mejor puntaje: 70.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [4, 100, 100, 100, 100, 39, 40, 40, 90, 90, 30, 65, 75, 59, 60, 60, 76]
+salida = '''
+Estudiante 1: 100.0 puntos, aprobado
+Estudiante 2: 39.7 puntos, reprobado
+Estudiante 3: 62.0 puntos, aprobado
+Estudiante 4: 59.7 puntos, examen
+Aprobados: 2
+A examen: 1
+Reprobados: 1
+Promedio del curso: 65.3
+Mejor puntaje: 100.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [2, 20, 90, 45, 60, 90, 20, 80, 100]
+salida = '''
+Estudiante 1: 51.0 puntos, reprobado
+Estudiante 2: 65.0 puntos, aprobado
+Aprobados: 1
+A examen: 0
+Reprobados: 1
+Promedio del curso: 58.0
+Mejor puntaje: 65.0 del estudiante 2
+'''
+
+[[casos]]
+entradas = [1, 0, 0, 0, 0]
+salida = '''
+Estudiante 1: 0.0 puntos, reprobado
+Aprobados: 0
+A examen: 0
+Reprobados: 1
+Promedio del curso: 0.0
+Mejor puntaje: 0.0 del estudiante 1
+'''
+
+[[casos]]
+entradas = [3, 10, 20, 30, 90, 50, 50, 50, 90, 55, 65, 60, 90]
+salida = '''
+Estudiante 1: 21.0 puntos, reprobado
+Estudiante 2: 50.0 puntos, examen
+Estudiante 3: 60.0 puntos, aprobado
+Aprobados: 1
+A examen: 1
+Reprobados: 1
+Promedio del curso: 43.7
+Mejor puntaje: 60.0 del estudiante 3
+'''

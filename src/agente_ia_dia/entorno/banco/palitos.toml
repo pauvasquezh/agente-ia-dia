@@ -1,0 +1,196 @@
+id = "palitos"
+titulo = "El juego de los palitos"
+enunciado = '''
+En los campamentos de verano se juega un juego muy antiguo con palitos de fósforo. Se ponen varios palitos sobre la mesa y dos jugadores se turnan: en cada turno, el jugador saca 1, 2 o 3 palitos. El que se ve obligado a sacar el último palito pierde. Escribe un programa que pida la cantidad inicial de palitos, insistiendo hasta recibir una válida, y luego reciba las jugadas de los dos jugadores, alternándolos, hasta que no queden palitos. El programa no sabe de antemano cuántos turnos durará la partida.
+
+Reglas:
+- Cantidad inicial válida: un entero entre 10 y 30, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 10 y 30" y vuelve a pedirla.
+- Turnos: empieza el jugador 1. Después de cada jugada válida, le toca al otro jugador.
+- Jugada válida: sacar 1, 2 o 3 palitos, sin superar la cantidad que queda sobre la mesa. Si la jugada no es válida, el programa muestra "Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan", la cuenta como jugada inválida y vuelve a pedir la jugada al mismo jugador. Las jugadas inválidas no cuentan como turno.
+- Fin de la partida: la partida termina cuando no quedan palitos sobre la mesa.
+- Ganador: pierde quien saca el último palito; gana el otro jugador.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Gana el jugador: 2
+Turnos jugados: 7
+Palitos del jugador 1: 12
+Palitos del jugador 2: 9
+Jugadas inválidas: 0
+'''
+solucion = '''
+palitos = int(input("Palitos iniciales: "))
+while palitos < 10 or palitos > 30:
+    print("Cantidad inválida: debe estar entre 10 y 30")
+    palitos = int(input("Palitos iniciales: "))
+
+jugador = 1
+turnos = 0
+palitos_1 = 0
+palitos_2 = 0
+invalidas = 0
+
+while palitos > 0:
+    jugada = int(input(f"Jugador {jugador}, ¿cuántos sacas? "))
+    while jugada < 1 or jugada > 3 or jugada > palitos:
+        print("Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan")
+        invalidas += 1
+        jugada = int(input(f"Jugador {jugador}, ¿cuántos sacas? "))
+    palitos -= jugada
+    turnos += 1
+    if jugador == 1:
+        palitos_1 += jugada
+        jugador = 2
+    else:
+        palitos_2 += jugada
+        jugador = 1
+
+print(f"Gana el jugador: {jugador}")
+print(f"Turnos jugados: {turnos}")
+print(f"Palitos del jugador 1: {palitos_1}")
+print(f"Palitos del jugador 2: {palitos_2}")
+print(f"Jugadas inválidas: {invalidas}")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la cantidad inicial de palitos y volver a pedirla mientras no esté entre 10 y 30." },
+    { componente = "variables", descripcion = "Partir con el jugador 1 y dejar en cero los turnos, los palitos de cada jugador y las jugadas inválidas." },
+    { componente = "ciclos", descripcion = "Repetir la partida con un while mientras queden palitos, descontando cada jugada válida." },
+    { componente = "ciclos", descripcion = "Volver a pedir la jugada al mismo jugador mientras no sea válida, contándola como inválida y no como turno." },
+    { componente = "variables", descripcion = "Contar un turno por cada jugada válida." },
+    { componente = "condicionales", descripcion = "Sumar los palitos al jugador que hizo la jugada y después pasar el turno al otro." },
+    { componente = "variables", descripcion = "Anunciar como ganador al jugador que no sacó el último palito." },
+    { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Unir con and las dos condiciones de la cantidad inicial, de modo que ninguna se rechaza."
+correcto = 'while palitos < 10 or palitos > 30:'
+errado = 'while palitos < 10 and palitos > 30:'
+
+[[errores]]
+paso = 3
+descripcion = "Terminar la partida cuando queda un palito."
+correcto = 'while palitos > 0:'
+errado = 'while palitos > 1:'
+
+[[errores]]
+paso = 4
+descripcion = "No validar la jugada contra los palitos que quedan."
+correcto = 'while jugada < 1 or jugada > 3 or jugada > palitos:'
+errado = 'while jugada < 1 or jugada > 3:'
+
+[[errores]]
+paso = 4
+descripcion = "Contar la jugada inválida como turno."
+correcto = 'invalidas += 1'
+errado = "invalidas += 1\n        turnos += 1"
+
+[[errores]]
+paso = 6
+descripcion = "Sumar los palitos del jugador 2 al jugador 1."
+correcto = 'palitos_2 += jugada'
+errado = 'palitos_1 += jugada'
+
+[[errores]]
+paso = 7
+descripcion = "Anunciar como ganador a quien sacó el último palito."
+correcto = 'print(f"Gana el jugador: {jugador}")'
+errado = 'print(f"Gana el jugador: {3 - jugador}")'
+
+[[casos]]
+entradas = [21, 3, 3, 3, 3, 3, 3, 3]
+salida = '''
+Gana el jugador: 2
+Turnos jugados: 7
+Palitos del jugador 1: 12
+Palitos del jugador 2: 9
+Jugadas inválidas: 0
+'''
+
+[[casos]]
+entradas = [10, 3, 3, 3, 1]
+salida = '''
+Gana el jugador: 1
+Turnos jugados: 4
+Palitos del jugador 1: 6
+Palitos del jugador 2: 4
+Jugadas inválidas: 0
+'''
+
+[[casos]]
+entradas = [12, 3, 3, 3, 2, 1]
+salida = '''
+Gana el jugador: 2
+Turnos jugados: 5
+Palitos del jugador 1: 7
+Palitos del jugador 2: 5
+Jugadas inválidas: 0
+'''
+
+[[casos]]
+entradas = [5, 40, 15, 4, 0, 3, 3, 3, 3, 2, 1]
+salida = '''
+Cantidad inválida: debe estar entre 10 y 30
+Cantidad inválida: debe estar entre 10 y 30
+Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan
+Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan
+Gana el jugador: 1
+Turnos jugados: 6
+Palitos del jugador 1: 8
+Palitos del jugador 2: 7
+Jugadas inválidas: 2
+'''
+
+[[casos]]
+entradas = [11, 3, 3, 3, 3, 1, 1]
+salida = '''
+Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan
+Gana el jugador: 2
+Turnos jugados: 5
+Palitos del jugador 1: 7
+Palitos del jugador 2: 4
+Jugadas inválidas: 1
+'''
+
+[[casos]]
+entradas = [30, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+salida = '''
+Gana el jugador: 1
+Turnos jugados: 10
+Palitos del jugador 1: 15
+Palitos del jugador 2: 15
+Jugadas inválidas: 0
+'''
+
+[[casos]]
+entradas = [10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+salida = '''
+Gana el jugador: 1
+Turnos jugados: 10
+Palitos del jugador 1: 5
+Palitos del jugador 2: 5
+Jugadas inválidas: 0
+'''
+
+[[casos]]
+entradas = [10, 3, 3, 3, 3, 2, 1]
+salida = '''
+Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan
+Jugada inválida: saca entre 1 y 3 palitos, sin superar los que quedan
+Gana el jugador: 1
+Turnos jugados: 4
+Palitos del jugador 1: 6
+Palitos del jugador 2: 4
+Jugadas inválidas: 2
+'''
+
+[[casos]]
+entradas = [13, 3, 3, 3, 3, 1]
+salida = '''
+Gana el jugador: 2
+Turnos jugados: 5
+Palitos del jugador 1: 7
+Palitos del jugador 2: 6
+Jugadas inválidas: 0
+'''

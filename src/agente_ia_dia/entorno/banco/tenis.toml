@@ -1,0 +1,187 @@
+id = "tenis"
+titulo = "El game de tenis"
+enunciado = '''
+En el tenis, un game lo gana quien llega primero a 4 puntos, pero con una condición: debe tener al menos 2 puntos de ventaja sobre el rival. Si ambos llegan a 3 puntos quedan "iguales" y el game se alarga hasta que alguien logre esa ventaja de 2. Escribe un programa que pida, punto por punto, quién ganó el punto ("A" o "B") hasta que alguien gane el game. El programa no sabe de antemano cuántos puntos se jugarán.
+
+Reglas:
+- Punto válido: el texto "A" o el texto "B", en mayúscula. Si se ingresa otra cosa, el programa muestra "Valor inválido: ingresa A o B" y vuelve a pedir el punto. Los intentos inválidos no cuentan como punto jugado.
+- Fin del game: el game termina cuando un jugador tiene 4 puntos o más y además le lleva al menos 2 puntos de ventaja al otro. Mientras eso no ocurra, se siguen pidiendo puntos.
+- Iguales: después de cada punto, si ambos jugadores tienen la misma cantidad de puntos y esa cantidad es 3 o más, se cuenta una vez en iguales.
+- Ganador: el jugador con más puntos al terminar el game.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Gana el game: A
+Puntos de A: 4
+Puntos de B: 0
+Puntos jugados: 4
+Veces en iguales: 0
+'''
+solucion = '''
+puntos_a = 0
+puntos_b = 0
+jugados = 0
+iguales = 0
+
+while not ((puntos_a >= 4 and puntos_a - puntos_b >= 2) or (puntos_b >= 4 and puntos_b - puntos_a >= 2)):
+    punto = input("¿Quién ganó el punto? (A/B): ")
+    while punto != "A" and punto != "B":
+        print("Valor inválido: ingresa A o B")
+        punto = input("¿Quién ganó el punto? (A/B): ")
+    if punto == "A":
+        puntos_a += 1
+    else:
+        puntos_b += 1
+    jugados += 1
+    if puntos_a == puntos_b and puntos_a >= 3:
+        iguales += 1
+
+if puntos_a > puntos_b:
+    print("Gana el game: A")
+else:
+    print("Gana el game: B")
+print(f"Puntos de A: {puntos_a}")
+print(f"Puntos de B: {puntos_b}")
+print(f"Puntos jugados: {jugados}")
+print(f"Veces en iguales: {iguales}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero los puntos de cada jugador, los puntos jugados y las veces en iguales." },
+    { componente = "ciclos", descripcion = "Repetir con un while mientras ningún jugador tenga 4 puntos o más con al menos 2 de ventaja." },
+    { componente = "ciclos", descripcion = "Volver a pedir el punto mientras no sea \"A\" ni \"B\"." },
+    { componente = "condicionales", descripcion = "Sumar el punto al jugador que lo ganó." },
+    { componente = "variables", descripcion = "Contar como punto jugado solo los puntos válidos." },
+    { componente = "condicionales", descripcion = "Contar una vez en iguales cuando los dos tienen los mismos puntos y son 3 o más." },
+    { componente = "condicionales", descripcion = "Decidir el ganador después del ciclo, comparando los puntos." },
+    { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 2
+descripcion = "Terminar el game cuando alguien llega a 4, sin exigir la ventaja de 2."
+correcto = 'while not ((puntos_a >= 4 and puntos_a - puntos_b >= 2) or (puntos_b >= 4 and puntos_b - puntos_a >= 2)):'
+errado = 'while not (puntos_a >= 4 or puntos_b >= 4):'
+
+[[errores]]
+paso = 2
+descripcion = "Exigir solo la ventaja de 2, sin el mínimo de 4 puntos."
+correcto = 'while not ((puntos_a >= 4 and puntos_a - puntos_b >= 2) or (puntos_b >= 4 and puntos_b - puntos_a >= 2)):'
+errado = 'while not (puntos_a - puntos_b >= 2 or puntos_b - puntos_a >= 2):'
+
+[[errores]]
+paso = 3
+descripcion = "Unir con or las dos condiciones del punto, de modo que todo valor se rechaza."
+correcto = 'while punto != "A" and punto != "B":'
+errado = 'while punto != "A" or punto != "B":'
+
+[[errores]]
+paso = 5
+descripcion = "Contar los intentos inválidos como puntos jugados."
+correcto = 'print("Valor inválido: ingresa A o B")'
+errado = "print(\"Valor inválido: ingresa A o B\")\n        jugados += 1"
+
+[[errores]]
+paso = 6
+descripcion = "Contar iguales con cualquier empate, aunque sea con menos de 3 puntos."
+correcto = 'if puntos_a == puntos_b and puntos_a >= 3:'
+errado = 'if puntos_a == puntos_b:'
+
+[[errores]]
+paso = 7
+descripcion = "Anunciar como ganador al jugador con menos puntos."
+correcto = 'if puntos_a > puntos_b:'
+errado = 'if puntos_a < puntos_b:'
+
+[[casos]]
+entradas = ["A", "A", "A", "A"]
+salida = '''
+Gana el game: A
+Puntos de A: 4
+Puntos de B: 0
+Puntos jugados: 4
+Veces en iguales: 0
+'''
+
+[[casos]]
+entradas = ["A", "B", "A", "B", "A", "B", "A", "A"]
+salida = '''
+Gana el game: A
+Puntos de A: 5
+Puntos de B: 3
+Puntos jugados: 8
+Veces en iguales: 1
+'''
+
+[[casos]]
+entradas = ["A", "A", "A", "B", "B", "B", "A", "B", "A", "A"]
+salida = '''
+Gana el game: A
+Puntos de A: 6
+Puntos de B: 4
+Puntos jugados: 10
+Veces en iguales: 2
+'''
+
+[[casos]]
+entradas = ["B", "B", "B", "B"]
+salida = '''
+Gana el game: B
+Puntos de A: 0
+Puntos de B: 4
+Puntos jugados: 4
+Veces en iguales: 0
+'''
+
+[[casos]]
+entradas = ["C", "x", "B", "B", "B", "A", "B"]
+salida = '''
+Valor inválido: ingresa A o B
+Valor inválido: ingresa A o B
+Gana el game: B
+Puntos de A: 1
+Puntos de B: 4
+Puntos jugados: 5
+Veces en iguales: 0
+'''
+
+[[casos]]
+entradas = ["B", "B", "B", "A", "A", "A", "B", "A", "B", "B"]
+salida = '''
+Gana el game: B
+Puntos de A: 4
+Puntos de B: 6
+Puntos jugados: 10
+Veces en iguales: 2
+'''
+
+[[casos]]
+entradas = ["A", "A", "B", "B", "B", "B"]
+salida = '''
+Gana el game: B
+Puntos de A: 2
+Puntos de B: 4
+Puntos jugados: 6
+Veces en iguales: 0
+'''
+
+[[casos]]
+entradas = ["A", "B", "B", "A", "A", "B", "B", "A", "A", "A"]
+salida = '''
+Gana el game: A
+Puntos de A: 6
+Puntos de B: 4
+Puntos jugados: 10
+Veces en iguales: 2
+'''
+
+[[casos]]
+entradas = ["b", "a", "A", "A", "A", "B", "A"]
+salida = '''
+Valor inválido: ingresa A o B
+Valor inválido: ingresa A o B
+Gana el game: A
+Puntos de A: 4
+Puntos de B: 1
+Puntos jugados: 5
+Veces en iguales: 0
+'''
