@@ -78,6 +78,42 @@ pasos = [
     { componente = "variables", descripcion = "Llevar los contadores y la recaudación, y mostrar las cuatro líneas del informe final." },
 ]
 
+[[errores]]
+paso = 1
+descripcion = "Mostrar el resultado de es_valido en vez de retornarlo."
+correcto = 'return (tipo == "auto" or tipo == "moto") and minutos > 0'
+errado = 'print((tipo == "auto" or tipo == "moto") and minutos > 0)'
+
+[[errores]]
+paso = 2
+descripcion = "Mostrar el cobro dentro de tarifa en vez de retornarlo."
+correcto = '    return valor'
+errado = '    print(valor)'
+
+[[errores]]
+paso = 3
+descripcion = "Contar los bloques sin descontar los 30 minutos gratis."
+correcto = 'bloques = (minutos - 30) // 30'
+errado = 'bloques = minutos // 30'
+
+[[errores]]
+paso = 3
+descripcion = "No contar el bloque empezado."
+correcto = "    if (minutos - 30) % 30 != 0:\n        bloques += 1\n"
+errado = ""
+
+[[errores]]
+paso = 4
+descripcion = "Invertir la comparación con el tope."
+correcto = 'if valor > tope:'
+errado = 'if valor < tope:'
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a tarifa con los argumentos en el orden contrario."
+correcto = 'cobro = tarifa(tipo, minutos)'
+errado = 'cobro = tarifa(minutos, tipo)'
+
 [[casos]]
 entradas = ["auto", 45, "moto", 30, "auto", 90, "fin"]
 salida = '''

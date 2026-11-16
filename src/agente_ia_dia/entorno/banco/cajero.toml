@@ -86,6 +86,42 @@ pasos = [
     { componente = "variables", descripcion = "Mostrar las seis líneas del informe final." },
 ]
 
+[[errores]]
+paso = 2
+descripcion = "Bloquear la tarjeta al segundo intento."
+correcto = 'elif intentos == 3:'
+errado = 'elif intentos == 2:'
+
+[[errores]]
+paso = 3
+descripcion = "Unir con and las dos condiciones de la cantidad de retiros, de modo que ninguna se rechaza."
+correcto = 'while cantidad < 1 or cantidad > 5:'
+errado = 'while cantidad < 1 and cantidad > 5:'
+
+[[errores]]
+paso = 4
+descripcion = "Procesar un retiro menos que los anunciados."
+correcto = 'range(1, cantidad + 1)'
+errado = 'range(1, cantidad)'
+
+[[errores]]
+paso = 5
+descripcion = "Validar el monto solo con el múltiplo de 1000, sin revisar el signo."
+correcto = 'if monto < 0 or monto % 1000 != 0:'
+errado = 'if monto % 1000 != 0:'
+
+[[errores]]
+paso = 5
+descripcion = "Rechazar el retiro que es igual al saldo."
+correcto = 'elif monto > saldo:'
+errado = 'elif monto >= saldo:'
+
+[[errores]]
+paso = 6
+descripcion = "Descontar el saldo también en los retiros rechazados."
+correcto = 'print("Saldo insuficiente")'
+errado = "print(\"Saldo insuficiente\")\n            saldo -= monto"
+
 [[casos]]
 entradas = [2468, 500000, 2, 50000, 120000]
 salida = '''

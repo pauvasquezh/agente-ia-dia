@@ -64,6 +64,54 @@ pasos = [
     { componente = "condicionales", descripcion = "Informar la recuperación como completa o incompleta según las últimas pulsaciones." },
 ]
 
+[[errores]]
+paso = 1
+descripcion = "Unir con and las dos condiciones de la cantidad de largos, de modo que ninguna se rechaza."
+correcto = 'while largos < 1 or largos > 20:'
+errado = 'while largos < 1 and largos > 20:'
+
+[[errores]]
+paso = 2
+descripcion = "Numerar los largos desde 0."
+correcto = 'range(1, largos + 1)'
+errado = 'range(largos)'
+
+[[errores]]
+paso = 3
+descripcion = "Comparar con <= el mejor tiempo, de modo que con empate queda el último largo."
+correcto = 'tiempo < mejor_tiempo:'
+errado = 'tiempo <= mejor_tiempo:'
+
+[[errores]]
+paso = 3
+descripcion = "Dejar el mejor tiempo inicial en 0 sin tratar el primer largo."
+correcto = 'if largo == 1 or tiempo < mejor_tiempo:'
+errado = 'if tiempo < mejor_tiempo:'
+
+[[errores]]
+paso = 4
+descripcion = "Contar como lento el largo de exactamente 60 segundos."
+correcto = 'if tiempo > 60:'
+errado = 'if tiempo >= 60:'
+
+[[errores]]
+paso = 5
+descripcion = "Olvidar el tope de diez minutos."
+correcto = 'while pulso >= 100 and minutos < 10:'
+errado = 'while pulso >= 100:'
+
+[[errores]]
+paso = 6
+descripcion = "Mostrar el promedio sin dejarlo en un decimal."
+correcto = 'total / largos:.1f'
+errado = 'total / largos'
+
+[[errores]]
+paso = 7
+descripcion = "Decidir la recuperación por los minutos en vez de por las pulsaciones."
+correcto = 'if pulso < 100:'
+errado = 'if minutos < 10:'
+
 [[casos]]
 entradas = [4, 55, 62, 50, 71, 150, 130, 110, 95]
 salida = '''

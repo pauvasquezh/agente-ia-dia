@@ -81,6 +81,54 @@ pasos = [
     { componente = "variables", descripcion = "Calcular el porcentaje de infractores y mostrar las siete líneas del informe." },
 ]
 
+[[errores]]
+paso = 1
+descripcion = "Unir con and las dos condiciones del límite, de modo que ningún límite se rechaza."
+correcto = 'while limite < 30 or limite > 120:'
+errado = 'while limite < 30 and limite > 120:'
+
+[[errores]]
+paso = 3
+descripcion = "Tratar cualquier lectura negativa como la señal de término."
+correcto = 'while velocidad != -1:'
+errado = 'while velocidad >= 0:'
+
+[[errores]]
+paso = 4
+descripcion = "Contar la lectura inválida como vehículo."
+correcto = 'print("Lectura inválida")'
+errado = "print(\"Lectura inválida\")\n        vehiculos += 1"
+
+[[errores]]
+paso = 5
+descripcion = "Dejar fuera del tramo leve el exceso de exactamente 20."
+correcto = 'elif exceso <= 20:'
+errado = 'elif exceso < 20:'
+
+[[errores]]
+paso = 5
+descripcion = "Dejar fuera del tramo grave el exceso de exactamente 40."
+correcto = 'elif exceso <= 40:'
+errado = 'elif exceso < 40:'
+
+[[errores]]
+paso = 7
+descripcion = "Escribir mal la condición de «sin vehículos», de modo que el porcentaje se divide por cero."
+correcto = 'if vehiculos == 0:'
+errado = 'if vehiculos < 0:'
+
+[[errores]]
+paso = 8
+descripcion = "Olvidar multiplicar por 100 al calcular el porcentaje."
+correcto = 'infractores / vehiculos * 100:.1f'
+errado = 'infractores / vehiculos:.1f'
+
+[[errores]]
+paso = 8
+descripcion = "Mostrar el porcentaje sin dejarlo en un decimal."
+correcto = 'infractores / vehiculos * 100:.1f'
+errado = 'infractores / vehiculos * 100'
+
 [[casos]]
 entradas = [60, 55, 70, 61, 90, 120, -1]
 salida = '''

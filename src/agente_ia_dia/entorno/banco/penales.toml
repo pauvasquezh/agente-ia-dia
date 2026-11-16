@@ -66,6 +66,36 @@ pasos = [
     { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final, con los goles totales." },
 ]
 
+[[errores]]
+paso = 2
+descripcion = "Jugar cuatro rondas fijas en vez de cinco."
+correcto = 'range(1, 6)'
+errado = 'range(1, 5)'
+
+[[errores]]
+paso = 3
+descripcion = "Aceptar «Gol» con mayúscula como gol del equipo A."
+correcto = 'if tiro_a == "gol":'
+errado = 'if tiro_a.lower() == "gol":'
+
+[[errores]]
+paso = 5
+descripcion = "Invertir la condición de la muerte súbita."
+correcto = 'while goles_a == goles_b:'
+errado = 'while goles_a != goles_b:'
+
+[[errores]]
+paso = 6
+descripcion = "Contar una ronda de muerte súbita antes de saber si hubo empate."
+correcto = 'muerte_subita = 0'
+errado = 'muerte_subita = 1'
+
+[[errores]]
+paso = 7
+descripcion = "Anunciar como ganador al equipo con menos goles."
+correcto = 'if goles_a > goles_b:'
+errado = 'if goles_a < goles_b:'
+
 [[casos]]
 entradas = ["gol", "gol", "gol", "falla", "gol", "gol", "falla", "gol", "gol", "gol", "gol", "falla"]
 salida = '''

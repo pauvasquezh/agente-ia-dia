@@ -67,6 +67,48 @@ pasos = [
     { componente = "variables", descripcion = "Calcular el promedio con un decimal y mostrar las líneas del informe." },
 ]
 
+[[errores]]
+paso = 1
+descripcion = "Rechazar la lectura inicial 0."
+correcto = 'while anterior < 0:'
+errado = 'while anterior <= 0:'
+
+[[errores]]
+paso = 3
+descripcion = "Tratar cualquier lectura negativa como la señal de término."
+correcto = 'while lectura != -1:'
+errado = 'while lectura >= 0:'
+
+[[errores]]
+paso = 4
+descripcion = "Dejar la lectura inválida como lectura anterior."
+correcto = "        anterior = lectura\n    lectura = int("
+errado = "    anterior = lectura\n    lectura = int("
+
+[[errores]]
+paso = 6
+descripcion = "Comparar con >= el mayor consumo, de modo que con empate queda el último mes."
+correcto = 'consumo > mayor:'
+errado = 'consumo >= mayor:'
+
+[[errores]]
+paso = 6
+descripcion = "No fijar el mayor consumo en el primer mes válido."
+correcto = 'if meses == 1 or consumo > mayor:'
+errado = 'if consumo > mayor:'
+
+[[errores]]
+paso = 7
+descripcion = "Escribir mal la condición de «sin meses», de modo que el promedio se divide por cero."
+correcto = 'if meses > 0:'
+errado = 'if meses >= 0:'
+
+[[errores]]
+paso = 8
+descripcion = "Mostrar el promedio sin dejarlo en un decimal."
+correcto = 'total / meses:.1f'
+errado = 'total / meses'
+
 [[casos]]
 entradas = [100, 112, 120, 135, -1]
 salida = '''
