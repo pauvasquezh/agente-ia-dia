@@ -14,6 +14,7 @@ En construcción. La medida de desempeño y el PEAS están fijados en [`docs/med
 src/agente_ia_dia/
   entorno/   banco de ejercicios y estudiante simulado
   agente/    creencia, reglas y planificador
+  lineas_base.py  políticas simples para comparar
 tests/       pruebas automáticas
 docs/        medida de desempeño y decisiones de diseño
 ```
@@ -47,6 +48,18 @@ ejercicio = cargar_banco()["natacion"]
 estudiante = Estudiante(dict.fromkeys(COMPONENTES, 0.7), random.Random(5))
 errores = estudiante.errores_en(ejercicio)
 resultado = ejecutar(ejercicio.con_errores(errores), ejercicio)
+```
+
+## Episodio
+
+`episodio(perfil, semilla, politica)` corre un episodio completo: un estudiante de perfil `"bajo"`, `"medio"` o `"alto"` practica ocho ejercicios con ayuda y después rinde una postprueba de cuatro ejercicios sin ayuda. La política es una función que recibe lo que el agente percibe y devuelve una de las cinco ayudas: `"ninguna"`, `"pregunta"`, `"pista"`, `"caso"` o `"solucion"`.
+
+```python
+from agente_ia_dia.entorno.episodio import episodio
+from agente_ia_dia.lineas_base import pipeline_fijo
+
+registro = episodio("medio", 1, pipeline_fijo)
+print(registro["desempeno"])
 ```
 
 ## Instalación
