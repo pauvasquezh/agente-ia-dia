@@ -8,6 +8,10 @@ from agente_ia_dia.lineas_base import pipeline_fijo
 BANCO = cargar_banco()
 
 
+def ayudas(registros):
+    return [ciclo["ayuda"] for r in registros for ciclo in r["ciclos"] if ciclo["ayuda"]]
+
+
 def test_la_ayuda_que_mas_revela_corrige_mas_y_ensena_menos():
     assert CORRIGE["ninguna"] < CORRIGE["pregunta"] < CORRIGE["pista"] < CORRIGE["caso"] < CORRIGE["solucion"]
     assert APRENDE["pregunta"] > APRENDE["pista"] > APRENDE["caso"] > APRENDE["solucion"]
@@ -53,9 +57,9 @@ def test_un_episodio_con_el_pipeline_fijo():
     registro = episodio("medio", 1, pipeline_fijo)
     assert 1 <= len(registro["practica"]) <= 8
     assert len(registro["postprueba"]) == 4
-    assert all(ayuda == "solucion" for r in registro["practica"] for ayuda in r["ayudas"])
-    assert all(ayuda == "ninguna" for r in registro["postprueba"] for ayuda in r["ayudas"])
-    assert all(len(r["ayudas"]) <= 2 for r in registro["postprueba"])
+    assert set(ayudas(registro["practica"])) == {"solucion"}
+    assert set(ayudas(registro["postprueba"])) <= {"ninguna"}
+    assert all(len(r["ciclos"]) <= 3 for r in registro["postprueba"])
     assert 0 <= registro["desempeno"] <= 1
 
 

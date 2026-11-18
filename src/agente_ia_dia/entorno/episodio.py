@@ -27,12 +27,14 @@ def sin_ayuda(percepcion: Percepcion) -> str:
 
 def trabajar(estudiante: Estudiante, ejercicio: Ejercicio, politica, intentos: int) -> dict:
     """El estudiante intenta un ejercicio; tras cada intento fallido la política elige una ayuda."""
-    registro = {"ejercicio": ejercicio.id, "resuelto": False, "abandono": False, "ayudas": []}
+    registro = {"ejercicio": ejercicio.id, "casos": len(ejercicio.casos), "resuelto": False, "abandono": False, "ciclos": []}
     errores = estudiante.errores_en(ejercicio)
     sin_avance = 0
     for intento in range(1, intentos + 1):
         codigo = ejercicio.con_errores(errores)
         resultado = ejecutar(codigo, ejercicio)
+        ciclo = {"intento": intento, "errores": len(errores), "aprobados": resultado.aprobados, "ayuda": None}
+        registro["ciclos"].append(ciclo)
         if resultado.resuelto:
             registro["resuelto"] = True
             break
@@ -41,7 +43,7 @@ def trabajar(estudiante: Estudiante, ejercicio: Ejercicio, politica, intentos: i
             break
         if intento < intentos:
             ayuda = politica(Percepcion(ejercicio, codigo, resultado, intento, sin_avance))
-            registro["ayudas"].append(ayuda)
+            ciclo["ayuda"] = ayuda
             quedan = estudiante.corregir(ejercicio, errores, ayuda)
             sin_avance = 0 if len(quedan) < len(errores) else sin_avance + 1
             errores = quedan

@@ -62,6 +62,22 @@ registro = episodio("medio", 1, pipeline_fijo)
 print(registro["desempeno"])
 ```
 
+El primer intento de cada ejercicio es siempre sin ayuda; la política elige después de cada intento fallido. El registro guarda, por ejercicio, cada intento con los errores que quedaban, los casos de prueba aprobados y la ayuda que vino después.
+
+## Líneas base
+
+En `lineas_base.py` están las tres políticas con las que se compara el agente:
+
+- `pipeline_fijo`: siempre entrega la solución.
+- `escalera`: sube un escalón por cada intento fallido en el mismo ejercicio (pregunta, pista, caso de prueba y solución) y vuelve a empezar en el siguiente ejercicio. Con `partial(escalera, ritmo=2)` sube cada dos intentos.
+- `aleatoria(semilla)`: devuelve una política que elige una ayuda al azar y no da la solución antes del tercer intento fallido.
+
+Con la misma semilla, las tres parten del mismo estudiante y del mismo orden de ejercicios.
+
+## Trazas
+
+`trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.
+
 ## Instalación
 
 Requiere Python 3.11 o superior.
