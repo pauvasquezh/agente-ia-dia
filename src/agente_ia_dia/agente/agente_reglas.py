@@ -4,8 +4,6 @@ from .diagnostico import Diagnostico
 from .inferencia import encadenar, valores
 from .pedagogia import AYUDAS, REGLAS_PEDAGOGICAS, permitidas
 
-INTENTOS_SIN_AVANCE_PARA_LA_SOLUCION = 3
-
 
 def todo_alto_sin_ayuda(hechos):
     """Si todos los componentes con error tienen dominio alto, se propone no intervenir."""
@@ -37,8 +35,8 @@ def riesgo_caso(hechos):
 
 
 def estancado_solucion(hechos):
-    """Si lleva tres o más intentos sin avance, se propone la solución."""
-    if any(n >= INTENTOS_SIN_AVANCE_PARA_LA_SOLUCION for n in valores(hechos, "sin_avance")):
+    """Si está estancado, se propone la solución."""
+    if ("estancado",) in hechos:
         return {("propuesta", "solucion")}
     return set()
 

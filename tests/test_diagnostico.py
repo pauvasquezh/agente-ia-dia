@@ -41,13 +41,25 @@ def test_el_diagnostico_encuentra_el_componente_de_la_linea_cambiada():
     assert componentes_con_error(codigo, primos.solucion) == {"funciones"}
 
 
-def test_la_creencia_se_mueve_un_nivel_y_no_sale_de_los_limites():
+def test_la_creencia_cambia_con_dos_senales_seguidas_y_no_sale_de_los_limites():
     creencia = Creencia()
     creencia.subir("ciclos")
+    assert creencia.dominio["ciclos"] == "medio"
     creencia.subir("ciclos")
+    assert creencia.dominio["ciclos"] == "alto"
+    creencia.subir("ciclos")
+    creencia.subir("ciclos")
+    assert creencia.dominio["ciclos"] == "alto"
+
+
+def test_una_senal_contraria_reinicia_la_racha():
+    creencia = Creencia()
     creencia.bajar("variables")
+    creencia.subir("variables")
     creencia.bajar("variables")
-    assert creencia.dominio == {"variables": "bajo", "condicionales": "medio", "ciclos": "alto", "funciones": "medio"}
+    assert creencia.dominio["variables"] == "medio"
+    creencia.bajar("variables")
+    assert creencia.dominio["variables"] == "bajo"
 
 
 def test_el_encadenamiento_llega_a_conclusiones_de_dos_pasos():
@@ -59,34 +71,37 @@ def test_el_encadenamiento_llega_a_conclusiones_de_dos_pasos():
 
 def test_en_el_primer_intento_baja_lo_que_tiene_error_y_sube_lo_demas():
     diagnostico = Diagnostico()
-    diagnostico.actualizar(percibir(CON_ERROR_EN_CICLOS))
+    hechos, _ = diagnostico.actualizar(percibir(CON_ERROR_EN_CICLOS))
+    assert ("baja", "ciclos") in hechos
+    assert {("sube", c) for c in ("variables", "condicionales", "funciones")} <= hechos
+    otro = SimpleNamespace(id="otro", solucion=SOLUCION)
+    diagnostico.actualizar(percibir(CON_ERROR_EN_CICLOS, ejercicio=otro))
     assert diagnostico.creencia.dominio == {"variables": "alto", "condicionales": "alto", "ciclos": "bajo", "funciones": "alto"}
 
 
-def test_corregir_con_una_pregunta_sube_el_dominio():
+def test_corregir_con_una_pregunta_es_senal_de_que_sube():
     diagnostico = Diagnostico()
     diagnostico.actualizar(percibir(CON_ERROR_EN_CICLOS))
     diagnostico.ayuda = "pregunta"
-    diagnostico.actualizar(percibir(SOLUCION, intentos=2))
-    assert diagnostico.creencia.dominio["ciclos"] == "medio"
+    hechos, _ = diagnostico.actualizar(percibir(SOLUCION, intentos=2))
+    assert ("sube", "ciclos") in hechos
 
 
-def test_corregir_con_una_pista_no_cambia_el_dominio():
+def test_corregir_con_una_pista_no_es_senal():
     diagnostico = Diagnostico()
     diagnostico.actualizar(percibir(CON_ERROR_EN_CICLOS))
     diagnostico.ayuda = "pista"
-    diagnostico.actualizar(percibir(SOLUCION, intentos=2))
-    assert diagnostico.creencia.dominio["ciclos"] == "bajo"
+    hechos, _ = diagnostico.actualizar(percibir(SOLUCION, intentos=2))
+    assert not {h for h in hechos if h[0] in ("sube", "baja")}
 
 
-def test_un_error_que_sigue_despues_de_una_pista_no_cambia_el_dominio():
+def test_un_error_que_sigue_despues_de_una_pista_no_es_senal():
     diagnostico = Diagnostico()
     diagnostico.actualizar(percibir(CON_ERROR_EN_CONDICIONALES))
-    diagnostico.creencia.subir("condicionales")
     diagnostico.ayuda = "pista"
     hechos, _ = diagnostico.actualizar(percibir(CON_ERROR_EN_CONDICIONALES, intentos=2))
-    assert diagnostico.creencia.dominio["condicionales"] == "medio"
     assert ("persiste", "condicionales") in hechos
+    assert not {h for h in hechos if h[0] in ("sube", "baja")}
 
 
 def test_en_un_ejercicio_nuevo_se_olvidan_los_errores_y_la_ayuda_anteriores():

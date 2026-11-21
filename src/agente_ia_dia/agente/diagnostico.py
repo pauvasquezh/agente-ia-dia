@@ -9,6 +9,7 @@ from .inferencia import encadenar, valores
 
 AYUDAS_SUAVES = {"ninguna", "pregunta"}
 INTENTOS_SIN_AVANCE_RIESGOSOS = 2
+INTENTOS_SIN_AVANCE_ESTANCADO = 3
 
 
 def componente(linea: str, funciones: set[str]) -> str:
@@ -76,6 +77,13 @@ def riesgo_de_abandono(hechos):
     return set()
 
 
+def estancado(hechos):
+    """Si lleva tres o más intentos sin avance, está estancado."""
+    if any(n >= INTENTOS_SIN_AVANCE_ESTANCADO for n in valores(hechos, "sin_avance")):
+        return {("estancado",)}
+    return set()
+
+
 REGLAS = [
     error_al_primer_intento,
     bien_al_primer_intento,
@@ -83,6 +91,7 @@ REGLAS = [
     persiste,
     corrigio_con_poca_ayuda,
     riesgo_de_abandono,
+    estancado,
 ]
 
 

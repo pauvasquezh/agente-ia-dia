@@ -7,7 +7,7 @@ name = "agente-ia-dia"
 version = "0.1.0"
 description = "Agente racional que regula la ayuda de la IA generativa en cursos de programación inicial"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["up-fast-downward==1.0.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -17,6 +17,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "agente_ia_dia.entorno" = ["banco/*.toml"]
+"agente_ia_dia.agente" = ["*.pddl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

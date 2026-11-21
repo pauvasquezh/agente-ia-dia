@@ -78,7 +78,7 @@ Con la misma semilla, las tres parten del mismo estudiante y del mismo orden de 
 
 ### Creencia
 
-`Creencia` guarda lo que el agente cree que domina el estudiante: un nivel bajo, medio o alto en cada componente de conocimiento. Parte en medio y se mueve de a un nivel.
+`Creencia` guarda lo que el agente cree que domina el estudiante: un nivel bajo, medio o alto en cada componente de conocimiento. Parte en medio. Las reglas de diagnóstico le mandan señales de subir o bajar, y el nivel cambia en uno solo después de dos señales seguidas en el mismo sentido (`SENALES_PARA_MOVER`); una señal contraria reinicia la cuenta.
 
 ### Diagnóstico
 
@@ -94,6 +94,7 @@ Con eso arma hechos (`("error", "ciclos")`, `("intento", 1)`, `("ayuda", "pista"
 | `persiste` | un componente tenía error en el intento anterior y lo sigue teniendo | el error persiste |
 | `corrigio_con_poca_ayuda` | lo corrigió sin ayuda o con una pregunta | su dominio sube |
 | `riesgo_de_abandono` | lleva dos o más intentos sin avance | hay riesgo de abandono |
+| `estancado` | lleva tres o más intentos sin avance | está estancado |
 
 `Diagnostico.actualizar(percepcion)` aplica las reglas, mueve la creencia y devuelve los hechos y las reglas que se usaron, para las trazas. Recuerda los errores del intento anterior y la última ayuda (`diagnostico.ayuda`) mientras el ejercicio sea el mismo.
 
@@ -117,7 +118,7 @@ Prohíben ayudas sin importar quién decida (`pedagogia.py`). `permitidas(hechos
 | `dominio_medio_pregunta` | algún componente con error tiene dominio medio | una pregunta |
 | `dominio_bajo_pista` | algún componente con error tiene dominio bajo | una pista |
 | `riesgo_caso` | hay riesgo de abandono | un caso de prueba |
-| `estancado_solucion` | lleva tres o más intentos sin avance | la solución |
+| `estancado_solucion` | está estancado | la solución |
 
 Gana la propuesta que más revela; si está prohibida, se da la siguiente permitida que revele más. Cada decisión queda en `agente.decisiones` con la creencia, las reglas usadas, las ayudas prohibidas y la ayuda elegida.
 
@@ -127,6 +128,29 @@ from agente_ia_dia.entorno.episodio import episodio
 
 agente = AgenteReglas()
 registro = episodio("medio", 1, agente)
+```
+
+### Planificador
+
+`dominio.pddl` describe en PDDL el modelo que el agente tiene del estudiante. Es determinista: cada ayuda corrige un componente con su efecto más probable, según lo que el agente cree que el estudiante domina. La meta es que todos los componentes queden corregidos con el menor costo. Cada acción cuesta 1 por el ciclo que gasta, más lo que revela.
+
+| Acción | Ayuda | Se puede usar si... | Efecto | Costo |
+|---|---|---|---|---|
+| `esperar` | no intervenir | el dominio del componente es alto, sin riesgo ni estancamiento | corrige el componente | 1 |
+| `dar-pregunta` | pregunta | el dominio es medio o alto, sin riesgo ni estancamiento | corrige el componente | 2 |
+| `dar-pista` | pista | no hay riesgo ni estancamiento | corrige el componente | 3 |
+| `dar-caso` | caso de prueba | no hay estancamiento | corrige el componente y quita el riesgo | 4 |
+| `dar-solucion` | solución | ya hubo tres intentos fallidos | corrige todo y quita el riesgo y el estancamiento | 13 |
+
+La solución cuesta más que cuatro pistas, así que solo se elige cuando ninguna otra ayuda sirve. Las ayudas prohibidas por las reglas pedagógicas no se pueden usar en el primer paso del plan.
+
+`planificar(hechos, dominio)` escribe el problema PDDL (`problema(hechos, dominio)`), lo resuelve con Fast Downward (A* con búsqueda ciega, que da el plan de menor costo) y devuelve una lista de `(ayuda, componente)`, o `None` si no hay plan. Fast Downward viene en el paquete `up-fast-downward`; se llama como programa aparte y los planes ya resueltos se guardan para no repetirlos.
+
+```python
+from agente_ia_dia.agente.planificador import planificar
+
+planificar(hechos, {"variables": "alto", "condicionales": "medio", "ciclos": "bajo", "funciones": "medio"})
+# [("ninguna", "variables"), ("pregunta", "condicionales"), ("pista", "ciclos")]
 ```
 
 ## Trazas

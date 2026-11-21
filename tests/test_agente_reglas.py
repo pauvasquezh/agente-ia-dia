@@ -63,12 +63,13 @@ def test_la_eleccion_sigue_el_dominio_del_componente_con_error():
 def test_gana_la_propuesta_que_mas_revela_y_si_esta_prohibida_se_sube():
     hechos = {("intento", 2), ("sin_avance", 1), ("ayuda", "pista"), ("error", "ciclos"), ("dominio_bajo", "ciclos")}
     assert elegir(decidir(hechos)) == "caso"
-    hechos = {("intento", 4), ("sin_avance", 3), ("ayuda", "caso"), ("riesgo_de_abandono",)}
+    hechos = {("intento", 4), ("sin_avance", 3), ("ayuda", "caso"), ("riesgo_de_abandono",), ("estancado",)}
     assert elegir(decidir(hechos)) == "solucion"
 
 
 def test_el_agente_da_una_pista_cuando_el_error_esta_en_un_componente_que_cree_bajo():
     agente = AgenteReglas()
+    agente.diagnostico.creencia.dominio["ciclos"] = "bajo"
     assert agente(percibir()) == "pista"
     assert agente.decisiones[0]["creencia"]["ciclos"] == "bajo"
     assert "solucion" in agente.decisiones[0]["prohibidas"]
