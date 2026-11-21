@@ -62,7 +62,7 @@ registro = episodio("medio", 1, pipeline_fijo)
 print(registro["desempeno"])
 ```
 
-El primer intento de cada ejercicio es siempre sin ayuda; la política elige después de cada intento fallido. El registro guarda, por ejercicio, cada intento con los errores que quedaban, los casos de prueba aprobados y la ayuda que vino después.
+El primer intento de cada ejercicio es siempre sin ayuda; la política elige después de cada intento fallido. El registro guarda, por ejercicio, cada intento con los errores que quedaban, los casos de prueba aprobados y la ayuda que vino después. Si la política tiene un método `observar`, el episodio se lo llama con el intento que resolvió el ejercicio, para que el agente también vea los aciertos.
 
 ## Líneas base
 
@@ -96,6 +96,38 @@ Con eso arma hechos (`("error", "ciclos")`, `("intento", 1)`, `("ayuda", "pista"
 | `riesgo_de_abandono` | lleva dos o más intentos sin avance | hay riesgo de abandono |
 
 `Diagnostico.actualizar(percepcion)` aplica las reglas, mueve la creencia y devuelve los hechos y las reglas que se usaron, para las trazas. Recuerda los errores del intento anterior y la última ayuda (`diagnostico.ayuda`) mientras el ejercicio sea el mismo.
+
+### Reglas pedagógicas
+
+Prohíben ayudas sin importar quién decida (`pedagogia.py`). `permitidas(hechos)` devuelve las que quedan, de la que menos revela a la que más.
+
+| Regla | Si... | Entonces... |
+|---|---|---|
+| `solucion_no_antes_del_tercer_intento` | todavía no hay tres intentos fallidos | la solución está prohibida |
+| `no_repetir_lo_que_no_sirvio` | la ayuda anterior no produjo avance | no se repite |
+| `con_riesgo_hay_que_ayudar` | hay riesgo de abandono | no intervenir está prohibido |
+
+### Agente intermedio
+
+`AgenteReglas()` decide solo con reglas, sin planificar (`agente_reglas.py`). En cada intento fallido diagnostica, aplica las reglas pedagógicas y estas reglas de elección:
+
+| Regla | Si... | Se propone... |
+|---|---|---|
+| `todo_alto_sin_ayuda` | todos los componentes con error tienen dominio alto | no intervenir |
+| `dominio_medio_pregunta` | algún componente con error tiene dominio medio | una pregunta |
+| `dominio_bajo_pista` | algún componente con error tiene dominio bajo | una pista |
+| `riesgo_caso` | hay riesgo de abandono | un caso de prueba |
+| `estancado_solucion` | lleva tres o más intentos sin avance | la solución |
+
+Gana la propuesta que más revela; si está prohibida, se da la siguiente permitida que revele más. Cada decisión queda en `agente.decisiones` con la creencia, las reglas usadas, las ayudas prohibidas y la ayuda elegida.
+
+```python
+from agente_ia_dia.agente.agente_reglas import AgenteReglas
+from agente_ia_dia.entorno.episodio import episodio
+
+agente = AgenteReglas()
+registro = episodio("medio", 1, agente)
+```
 
 ## Trazas
 

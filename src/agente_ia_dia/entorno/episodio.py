@@ -37,6 +37,8 @@ def trabajar(estudiante: Estudiante, ejercicio: Ejercicio, politica, intentos: i
         registro["ciclos"].append(ciclo)
         if resultado.resuelto:
             registro["resuelto"] = True
+            if hasattr(politica, "observar"):
+                politica.observar(Percepcion(ejercicio, codigo, resultado, intento, sin_avance))
             break
         if estudiante.abandona(sin_avance):
             registro["abandono"] = True
