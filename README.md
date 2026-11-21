@@ -74,6 +74,29 @@ En `lineas_base.py` están las tres políticas con las que se compara el agente:
 
 Con la misma semilla, las tres parten del mismo estudiante y del mismo orden de ejercicios.
 
+## Agente
+
+### Creencia
+
+`Creencia` guarda lo que el agente cree que domina el estudiante: un nivel bajo, medio o alto en cada componente de conocimiento. Parte en medio y se mueve de a un nivel.
+
+### Diagnóstico
+
+El agente compara el código del estudiante con la solución de referencia del ejercicio, línea por línea, y clasifica cada línea distinta en un componente según cómo empieza: `def`, `return` o una llamada a una función propia es funciones; `while` o `for` es ciclos; `if`, `elif` o `else` es condicionales; lo demás es variables. No usa los errores anotados del banco ni los pasos, que son parte del simulador.
+
+Con eso arma hechos (`("error", "ciclos")`, `("intento", 1)`, `("ayuda", "pista")`, etc.) y aplica estas reglas por encadenamiento hacia adelante, hasta que ninguna agrega hechos nuevos:
+
+| Regla | Si... | Entonces... |
+|---|---|---|
+| `error_al_primer_intento` | en el primer intento hay un error en un componente | su dominio baja |
+| `bien_al_primer_intento` | en el primer intento un componente del ejercicio no tiene errores | su dominio sube |
+| `corrigio` | un componente tenía error en el intento anterior y ya no | el estudiante lo corrigió |
+| `persiste` | un componente tenía error en el intento anterior y lo sigue teniendo | el error persiste |
+| `corrigio_con_poca_ayuda` | lo corrigió sin ayuda o con una pregunta | su dominio sube |
+| `riesgo_de_abandono` | lleva dos o más intentos sin avance | hay riesgo de abandono |
+
+`Diagnostico.actualizar(percepcion)` aplica las reglas, mueve la creencia y devuelve los hechos y las reglas que se usaron, para las trazas. Recuerda los errores del intento anterior y la última ayuda (`diagnostico.ayuda`) mientras el ejercicio sea el mismo.
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.

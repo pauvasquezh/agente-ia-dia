@@ -68,7 +68,9 @@ En el código, la carpeta `agente` no importa nada de la carpeta `entorno`, y un
 
 ## 3. Cambios posteriores
 
-Ninguno.
+### 21 de noviembre de 2026: el sensor «solicitudes de ayuda» queda fuera
+
+La medida de desempeño no cambia. Cambia un sensor del PEAS: el agente no percibe solicitudes de ayuda. El estudiante simulado no pide ayuda; el agente decide después de cada intento fallido. Agregar las solicitudes obligaría a modelar cuándo pide ayuda un estudiante, un supuesto más sin datos que lo respalden. Los sensores quedan así: código enviado, resultado de cada caso de prueba y tipo de error, número de intentos e intentos sin avance.
 
 ## Referencias
 
