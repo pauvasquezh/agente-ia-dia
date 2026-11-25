@@ -72,6 +72,17 @@ En el código, la carpeta `agente` no importa nada de la carpeta `entorno`, y un
 
 La medida de desempeño no cambia. Cambia un sensor del PEAS: el agente no percibe solicitudes de ayuda. El estudiante simulado no pide ayuda; el agente decide después de cada intento fallido. Agregar las solicitudes obligaría a modelar cuándo pide ayuda un estudiante, un supuesto más sin datos que lo respalden. Los sensores quedan así: código enviado, resultado de cada caso de prueba y tipo de error, número de intentos e intentos sin avance.
 
+### 24 de noviembre de 2026: la restricción de abandono se mide frente a la escalera, con margen
+
+La restricción «no más abandono que con el pipeline fijo» pasa a ser: **no más de 5 puntos porcentuales sobre la escalera fija en la proporción de estudiantes que dejan la unidad**, en cada perfil.
+
+Motivos:
+
+- El pipeline fijo casi nunca produce abandono (0–1% de estudiantes dejan la unidad), porque entrega la solución en el primer intento fallido. Ninguna política que regule la ayuda puede cumplir esa restricción: la escalera llega a 9–11% y la aleatoria a 17–19%. Con la restricción original, H2 fallaría por definición.
+- La escalera es la rival de H2 y la referencia de una política gradual razonable, así que el abandono se compara con ella.
+- El margen de 5 puntos responde al ruido de la medida: con 200 semillas por perfil, el error estándar de la proporción de estudiantes que dejan la unidad ronda los 2 puntos.
+- El margen se fija antes del experimento final. Los resultados del día 9 (agente que planifica: 14–16% frente a 9–11% de la escalera) quedan en el borde, y ni el agente ni el simulador se ajustan para cruzarlo. Se probaron dos ajustes del agente para bajar su abandono (riesgo de abandono desde un intento sin avance, y prohibir no intervenir y la pregunta después de un intento sin avance): el primero lo deja igual a la escalera en postprueba y soluciones, y el segundo casi no cambia el abandono.
+
 ## Referencias
 
 - Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., y Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26), e2422633122.

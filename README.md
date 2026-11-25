@@ -153,6 +153,19 @@ planificar(hechos, {"variables": "alto", "condicionales": "medio", "ciclos": "ba
 # [("ninguna", "variables"), ("pregunta", "condicionales"), ("pista", "ciclos")]
 ```
 
+### Agente que planifica
+
+`AgentePlanificador()` diagnostica y aplica las reglas pedagógicas igual que el agente intermedio, pero en cada intento fallido arma el problema PDDL con lo que cree en ese momento y da la primera ayuda del plan (`agente_planificador.py`). Si no hay plan, o la primera ayuda está prohibida, decide con las reglas de elección del agente intermedio. Cada decisión guarda además el plan que vio.
+
+`AgentePlanificador(replanificar=False)` es la variante sin replanificación: planifica una sola vez por ejercicio, en el primer intento fallido, y en los siguientes da el paso que sigue en ese plan aunque el estudiante no haya respondido como se esperaba. Cuando el plan se acaba o el paso está prohibido, decide con reglas.
+
+```python
+from agente_ia_dia.agente.agente_planificador import AgentePlanificador
+from agente_ia_dia.entorno.episodio import episodio
+
+registro = episodio("medio", 1, AgentePlanificador())
+```
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.

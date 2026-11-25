@@ -65,7 +65,7 @@ class AgenteReglas:
         creencia = dict(self.diagnostico.creencia.dominio)
         hechos |= {(f"dominio_{nivel}", componente) for componente, nivel in creencia.items()}
         hechos, eleccion = encadenar(hechos, REGLAS_PEDAGOGICAS + REGLAS_DE_ELECCION)
-        ayuda = elegir(hechos)
+        ayuda = self.decidir(hechos, creencia)
         self.diagnostico.ayuda = ayuda
         self.decisiones.append({
             "ejercicio": percepcion.ejercicio.id,
@@ -76,6 +76,9 @@ class AgenteReglas:
             "ayuda": ayuda,
         })
         return ayuda
+
+    def decidir(self, hechos: set, creencia: dict[str, str]) -> str:
+        return elegir(hechos)
 
     def observar(self, percepcion) -> None:
         """Ve el intento que resolvió el ejercicio y actualiza la creencia."""
