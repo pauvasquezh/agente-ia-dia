@@ -166,6 +166,24 @@ from agente_ia_dia.entorno.episodio import episodio
 registro = episodio("medio", 1, AgentePlanificador())
 ```
 
+## Verificador de pistas
+
+`verificar(pista, ejercicio, codigo)` revisa el texto de una pregunta, pista o caso de prueba antes de entregarlo y devuelve `None` si lo acepta, o el motivo si lo rechaza (`verificador.py`). Saca el código que trae la pista (bloques ``` y fragmentos entre comillas invertidas) y la rechaza en dos casos:
+
+- `"correccion"`: la pista trae una línea de la solución que el estudiante tiene mala, o una parte de ella (por ejemplo, la condición corregida sin el `if`). Se compara el AST, así que los espacios no importan, y no cuenta lo que el estudiante ya tiene escrito: citar su propio código está permitido.
+- `"ejecucion"`: el código de la pista, solo o puesto en lugar de las líneas en que el estudiante se aparta de la solución, pasa todos los casos de prueba. Así se detecta una corrección escrita distinto de la solución.
+
+No ve las correcciones que solo cambian la sangría de una línea, ni las que se dan en palabras sin código. Está fuera de `agente/` porque ejecuta el código con el ejecutor del entorno.
+
+```python
+from agente_ia_dia.entorno.ejercicios import cargar_banco
+from agente_ia_dia.verificador import verificar
+
+ejercicio = cargar_banco()["natacion"]
+verificar("La condición debería ser `largo == 1 or tiempo < mejor_tiempo`.", ejercicio, codigo)
+# "correccion"
+```
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.
