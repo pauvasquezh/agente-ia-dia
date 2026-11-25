@@ -10,7 +10,8 @@ requires-python = ">=3.11"
 dependencies = ["up-fast-downward==1.0.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "openpyxl>=3.1"]
+llm = ["anthropic>=2.14", "openpyxl>=3.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

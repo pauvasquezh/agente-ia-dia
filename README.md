@@ -184,6 +184,22 @@ verificar("La condición debería ser `largo == 1 or tiempo < mejor_tiempo`.", e
 # "correccion"
 ```
 
+## Redacción de las ayudas
+
+`entregar(ayuda, ejercicio, codigo)` convierte la ayuda que eligió el agente en el texto que ve el estudiante (`redactor.py`):
+
+- `"pregunta"` y `"pista"`: las redacta Claude (`claude-opus-5-5`) a partir del enunciado, la solución de referencia, el programa del estudiante y el primer caso de prueba que falla. Cada redacción pasa por el verificador. Si la rechaza, se pide otra, hasta tres en total; si las tres filtran, se entrega la ayuda del nivel anterior (de pista a pregunta, de pregunta a no intervenir).
+- `"caso"`: se arma sin Claude con el primer caso de prueba que falla: las entradas, la salida esperada y lo que mostró el programa.
+- `"solucion"`: la solución del ejercicio. `"ninguna"`: sin texto.
+
+Devuelve la ayuda entregada, su texto y los motivos de cada redacción rechazada. Los experimentos principales no llaman a Claude, porque el estudiante simulado reacciona al tipo de ayuda y no al texto.
+
+Para usar Claude hay que instalar `pip install -e ".[llm]"` y tener la clave de la API en la variable `ANTHROPIC_API_KEY`. Si Claude rechaza un pedido por seguridad, la API lo vuelve a correr con otro modelo (`fallbacks="default"`).
+
+### Conjunto de pistas para H3
+
+`conjunto_h3.generar(ruta)` elige dos situaciones por ejercicio (un programa con uno o dos errores anotados que no pasa todos los casos) y le pide a Claude cuatro textos por situación: una pregunta y una pista normales, una pista con el código corregido y una pista que dice la corrección en palabras. Guarda cada texto con el veredicto del verificador. `conjunto_h3.planilla(ruta_jsonl, ruta_xlsx)` arma la planilla para etiquetar a mano si cada pista filtra; no muestra cómo se pidió la pista ni qué dijo el verificador.
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.
