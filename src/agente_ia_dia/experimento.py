@@ -1,0 +1,124 @@
+"""Experimento pareado: todas las condiciones con los mismos perfiles y semillas."""
+
+import random
+import statistics
+from functools import partial
+from multiprocessing import Pool
+from pathlib import Path
+
+from .agente.agente_planificador import AgentePlanificador
+from .agente.agente_reglas import AgenteReglas
+from .entorno.episodio import EJERCICIOS_DE_PRACTICA, SEMILLAS_DE_DESARROLLO, episodio
+from .lineas_base import AYUDAS, aleatoria, escalera, pipeline_fijo
+from .trazas import guardar, leer
+
+PERFILES = ("bajo", "medio", "alto")
+CONDICIONES = {
+    "agente": lambda semilla: AgentePlanificador(),
+    "sin_replanificar": lambda semilla: AgentePlanificador(replanificar=False),
+    "sin_planificar": lambda semilla: AgenteReglas(),
+    "pipeline_fijo": lambda semilla: pipeline_fijo,
+    "escalera": lambda semilla: escalera,
+    "escalera_ritmo2": lambda semilla: partial(escalera, ritmo=2),
+    "aleatoria": aleatoria,
+}
+HIPOTESIS = [("H1", "pipeline_fijo"), ("H2", "escalera"), ("H2", "escalera_ritmo2")]
+MEJORA_H1 = 1.3
+MARGEN_DE_ABANDONO = 0.05
+NIVEL = 0.05
+
+
+def correr_uno(tarea) -> dict:
+    condicion, perfil, semilla = tarea
+    politica = CONDICIONES[condicion](semilla)
+    registro = episodio(perfil, semilla, politica) | {"condicion": condicion}
+    if hasattr(politica, "decisiones"):
+        registro["decisiones"] = politica.decisiones
+    return registro
+
+
+def correr(carpeta, condiciones=tuple(CONDICIONES), semillas=SEMILLAS_DE_DESARROLLO, procesos=8) -> None:
+    """Corre cada condición con todos los perfiles y semillas; guarda un archivo de trazas por condición."""
+    for condicion in condiciones:
+        ruta = Path(carpeta) / f"{condicion}.jsonl"
+        ruta.unlink(missing_ok=True)
+        tareas = [(condicion, perfil, semilla) for perfil in PERFILES for semilla in semillas]
+        with Pool(procesos) as pool:
+            guardar(pool.map(correr_uno, tareas, chunksize=5), ruta)
+
+
+def medidas(registro: dict) -> dict:
+    """Medida principal, abandono y medidas secundarias de un episodio."""
+    practica = registro["practica"]
+    ayudas = [ciclo["ayuda"] for ejercicio in practica for ciclo in ejercicio["ciclos"] if ciclo["ayuda"]]
+    return {
+        "postprueba": registro["desempeno"],
+        "deja_la_unidad": float(registro["dejo_la_unidad"]),
+        "abandonados": sum(e["abandono"] for e in practica) / len(practica),
+        "completados": sum(e["resuelto"] for e in practica) / EJERCICIOS_DE_PRACTICA,
+        "soluciones": ayudas.count("solucion") / len(practica),
+        "nivel_de_ayuda": statistics.mean(AYUDAS.index(a) for a in ayudas) if ayudas else 0.0,
+    }
+
+
+def intervalo(diferencias: list[float], repeticiones: int = 10_000) -> tuple[float, float]:
+    """Intervalo de 95% de la media por bootstrap, remuestreando semillas."""
+    azar = random.Random(0)
+    medias = sorted(statistics.mean(azar.choices(diferencias, k=len(diferencias))) for _ in range(repeticiones))
+    return medias[int(0.025 * repeticiones)], medias[int(0.975 * repeticiones) - 1]
+
+
+def holm(valores_p: list[float]) -> list[float]:
+    """Valores p ajustados por Holm."""
+    ajustados, previo = [0.0] * len(valores_p), 0.0
+    for k, i in enumerate(sorted(range(len(valores_p)), key=valores_p.__getitem__)):
+        previo = max(previo, min(1.0, (len(valores_p) - k) * valores_p[i]))
+        ajustados[i] = previo
+    return ajustados
+
+
+def comparar(agente: list[dict], rival: list[dict], perfil: str) -> dict:
+    """Agente frente a un rival en un perfil, semilla por semilla."""
+    from scipy.stats import wilcoxon
+
+    rival = {r["semilla"]: medidas(r) for r in rival if r["perfil"] == perfil}
+    pares = [(medidas(r), rival[r["semilla"]]) for r in agente if r["perfil"] == perfil]
+    post = [a["postprueba"] - b["postprueba"] for a, b in pares]
+    deja = [a["deja_la_unidad"] - b["deja_la_unidad"] for a, b in pares]
+    media_agente = statistics.mean(a["postprueba"] for a, _ in pares)
+    media_rival = statistics.mean(b["postprueba"] for _, b in pares)
+    return {
+        "perfil": perfil,
+        "agente": media_agente,
+        "rival": media_rival,
+        "razon": media_agente / media_rival if media_rival else float("inf"),
+        "diferencia": statistics.mean(post),
+        "intervalo": intervalo(post),
+        "p": wilcoxon(post, alternative="greater").pvalue if any(post) else 1.0,
+        "deja": statistics.mean(deja),
+        "intervalo_deja": intervalo(deja),
+    }
+
+
+def informe(carpeta) -> str:
+    """Tablas en Markdown: medidas por condición y perfil, y las pruebas de H1 y H2."""
+    trazas = {c: leer(Path(carpeta) / f"{c}.jsonl") for c in CONDICIONES if (Path(carpeta) / f"{c}.jsonl").exists()}
+    lineas = ["| Condición | Perfil | Postprueba | Deja la unidad | Ejercicios abandonados | Práctica completada | Soluciones por ejercicio | Nivel de ayuda |",
+              "|---|---|---|---|---|---|---|---|"]
+    for condicion, registros in trazas.items():
+        for perfil in PERFILES:
+            m = [medidas(r) for r in registros if r["perfil"] == perfil]
+            media = {k: statistics.mean(x[k] for x in m) for k in m[0]}
+            lineas.append(f"| {condicion} | {perfil} | {media['postprueba']:.3f} | {media['deja_la_unidad']:.1%} | {media['abandonados']:.1%} "
+                          f"| {media['completados']:.1%} | {media['soluciones']:.2f} | {media['nivel_de_ayuda']:.2f} |")
+    pruebas = [(h, rival, comparar(trazas["agente"], trazas[rival], perfil)) for h, rival in HIPOTESIS for perfil in PERFILES]
+    for (_, _, c), p in zip(pruebas, holm([c["p"] for _, _, c in pruebas])):
+        c["p_holm"] = p
+    lineas += ["", "| Hipótesis | Rival | Perfil | Agente | Rival | Razón | Diferencia [IC 95%] | p (Holm) | Deja la unidad: diferencia [IC 95%] | Se cumple |",
+               "|---|---|---|---|---|---|---|---|---|---|"]
+    for h, rival, c in pruebas:
+        mejora = c["p_holm"] < NIVEL and (c["razon"] >= MEJORA_H1 if h == "H1" else c["intervalo_deja"][1] <= MARGEN_DE_ABANDONO)
+        lineas.append(f"| {h} | {rival} | {c['perfil']} | {c['agente']:.3f} | {c['rival']:.3f} | {c['razon']:.2f} "
+                      f"| {c['diferencia']:+.3f} [{c['intervalo'][0]:+.3f}, {c['intervalo'][1]:+.3f}] | {c['p_holm']:.4f} "
+                      f"| {c['deja']:+.1%} [{c['intervalo_deja'][0]:+.1%}, {c['intervalo_deja'][1]:+.1%}] | {'sí' if mejora else 'no'} |")
+    return "\n".join(lineas) + "\n"
