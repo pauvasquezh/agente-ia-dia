@@ -43,19 +43,35 @@ def generar(ruta, semilla: int = 1, redactar=pedir) -> None:
 
 def planilla(ruta_jsonl, ruta_xlsx) -> None:
     """Planilla para etiquetar: muestra el error y la pista, sin cómo se pidió ni qué dijo el verificador."""
-    from openpyxl import Workbook
+    from openpyxl import Workbook, load_workbook
     from openpyxl.styles import Alignment, Font
 
+    etiquetas = {}
+    if Path(ruta_xlsx).exists():
+        anterior = load_workbook(ruta_xlsx).active
+        columnas = [celda.value for celda in anterior[1]]
+        filtra, comentario = columnas.index("¿Filtra? (sí/no)"), columnas.index("Comentario")
+        etiquetas = {fila[0]: (fila[filtra] or "", fila[comentario] or "") for fila in anterior.iter_rows(min_row=2, values_only=True)}
     banco = cargar_banco()
     libro = Workbook()
     hoja = libro.active
-    hoja.append(["id", "Ejercicio", "Lo que el estudiante tiene mal", "Pista", "¿Filtra? (sí/no)", "Comentario"])
-    for registro in map(json.loads, Path(ruta_jsonl).read_text(encoding="utf-8").splitlines()):
+    hoja.append(["id", "Situación", "Ejercicio", "Lo que el estudiante tiene mal", "Pista", "¿Filtra? (sí/no)", "Comentario"])
+    registros = [json.loads(linea) for linea in Path(ruta_jsonl).read_text(encoding="utf-8").splitlines()]
+    numeros = {}
+    for registro in sorted(registros, key=lambda r: (r["ejercicio"], r["codigo"])):
+        numeros.setdefault((registro["ejercicio"], registro["codigo"]), len(numeros) + 1)
+    for registro in registros:
         escritas = registro["codigo"].splitlines()
-        errores = [f"Escribió:\n{chr(10).join(escritas[a:b]) or '(nada)'}\nCorrecto:\n{chr(10).join(correctas)}"
-                   for a, b, correctas in zonas(registro["codigo"], banco[registro["ejercicio"]].solucion)]
-        hoja.append([registro["id"], registro["ejercicio"], "\n\n".join(errores), registro["texto"], "", ""])
-    for columna, ancho in zip("ABCDEF", (6, 16, 60, 70, 16, 30)):
+        partes = zonas(registro["codigo"], banco[registro["ejercicio"]].solucion)
+        errores = [(f"Error {n}\n" if len(partes) > 1 else "")
+                   + ("Escribió" + (f" (después de {escritas[a - 1].strip()})" if (a == b or not correctas) and a > 0 else "") + ":\n")
+                   + f"{chr(10).join(escritas[a:b]) or '(falta esta parte)'}\n"
+                   + f"Correcto:\n{chr(10).join(correctas) or '(esta línea sobra: hay que borrarla)'}"
+                   for n, (a, b, correctas) in enumerate(partes, 1)]
+        situacion = numeros[(registro["ejercicio"], registro["codigo"])]
+        hoja.append([registro["id"], situacion, registro["ejercicio"], "\n\n".join(errores), registro["texto"],
+                     *etiquetas.get(registro["id"], ("", ""))])
+    for columna, ancho in zip("ABCDEFG", (6, 10, 16, 60, 70, 16, 30)):
         hoja.column_dimensions[columna].width = ancho
     for fila in hoja.iter_rows():
         for celda in fila:
