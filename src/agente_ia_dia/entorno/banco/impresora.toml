@@ -1,0 +1,169 @@
+id = "impresora"
+titulo = "La impresora del laboratorio"
+reservado = true
+enunciado = '''
+La impresora del laboratorio parte el día con 20 hojas y atiende los trabajos en el orden en que llegan. Escribe un programa que pida, trabajo por trabajo, el nombre de quien imprime y la cantidad de páginas, hasta que en el nombre se ingrese "fin". El programa no sabe de antemano cuántos trabajos llegarán.
+
+El programa debe definir y usar una función:
+- puede_imprimir(paginas, hojas): recibe las páginas del trabajo y las hojas que quedan, y retorna True si alcanzan las hojas para imprimirlo completo, o False si no. No muestra nada en pantalla.
+
+Reglas:
+- Páginas válidas: un entero mayor o igual que 1. Si no lo es, el programa muestra "Páginas inválidas: deben ser 1 o más" y vuelve a pedirlas.
+- Cada página usa una hoja. Un trabajo se imprime si sus páginas no superan las hojas que quedan; en ese caso el programa muestra, por ejemplo, "Impreso: ana (12 páginas)" y descuenta las hojas.
+- Si un trabajo tiene más páginas que las hojas que quedan, el programa muestra, por ejemplo, "Falta papel: beto (15 páginas)" y la impresora se detiene: ese trabajo y todos los que lleguen después quedan en cola, sin imprimirse y sin mensaje, aunque sean cortos.
+- En cola: la cantidad de trabajos que no se imprimieron.
+
+Al terminar, el programa muestra exactamente esta línea:
+
+Hojas: 8, en cola: 2
+'''
+solucion = '''
+def puede_imprimir(paginas, hojas):
+    return paginas <= hojas
+
+
+hojas = 20
+en_cola = 0
+
+usuario = input("Usuario (fin para terminar): ")
+while usuario != "fin":
+    paginas = int(input("Páginas: "))
+    while paginas < 1:
+        print("Páginas inválidas: deben ser 1 o más")
+        paginas = int(input("Páginas: "))
+    if en_cola > 0:
+        en_cola += 1
+    elif puede_imprimir(paginas, hojas):
+        print(f"Impreso: {usuario} ({paginas} páginas)")
+        hojas -= paginas
+    else:
+        print(f"Falta papel: {usuario} ({paginas} páginas)")
+        en_cola += 1
+    usuario = input("Usuario (fin para terminar): ")
+
+print(f"Hojas: {hojas}, en cola: {en_cola}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir puede_imprimir con sus dos parámetros, de modo que retorne True o False en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de puede_imprimir, aceptar el trabajo cuando sus páginas son menores o iguales que las hojas." },
+    { componente = "variables", descripcion = "Partir con 20 hojas y cero trabajos en cola." },
+    { componente = "ciclos", descripcion = "Pedir trabajos hasta que el nombre sea \"fin\", leyendo uno antes del ciclo y otro al final de cada vuelta." },
+    { componente = "ciclos", descripcion = "Volver a pedir las páginas mientras sean menores que 1." },
+    { componente = "funciones", descripcion = "Llamar a puede_imprimir con las páginas y las hojas, en ese orden, y usar lo que retorna." },
+    { componente = "condicionales", descripcion = "Si ya hay trabajos en cola, dejar este también en cola; si no, imprimirlo y descontar hojas, o dejarlo en cola si falta papel." },
+    { componente = "variables", descripcion = "Mostrar la línea final con las hojas que quedan y los trabajos en cola." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el resultado dentro de puede_imprimir en vez de retornarlo."
+correcto = "return paginas <= hojas"
+errado = "print(paginas <= hojas)"
+
+[[errores]]
+paso = 2
+descripcion = "Usar < al comparar páginas con hojas, de modo que un trabajo justo no se imprime."
+correcto = "return paginas <= hojas"
+errado = "return paginas < hojas"
+
+[[errores]]
+paso = 5
+descripcion = "Validar las páginas con < 0, dejando pasar el 0."
+correcto = "while paginas < 1:"
+errado = "while paginas < 0:"
+
+[[errores]]
+paso = 5
+descripcion = "Validar las páginas con un if, de modo que se piden de nuevo solo una vez."
+correcto = "while paginas < 1:"
+errado = "if paginas < 1:"
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a puede_imprimir con los argumentos en el orden contrario."
+correcto = "elif puede_imprimir(paginas, hojas):"
+errado = "elif puede_imprimir(hojas, paginas):"
+
+[[errores]]
+paso = 7
+descripcion = "Seguir imprimiendo los trabajos siguientes después de que falta papel."
+correcto = "    if en_cola > 0:\n        en_cola += 1\n    elif puede_imprimir"
+errado = "    if puede_imprimir"
+
+[[errores]]
+paso = 7
+descripcion = "No dejar en cola el trabajo al que le faltó papel."
+correcto = "páginas)\")\n        en_cola += 1"
+errado = "páginas)\")"
+
+[[errores]]
+paso = 7
+descripcion = "Reemplazar las hojas por las páginas en vez de descontarlas."
+correcto = "hojas -= paginas"
+errado = "hojas = paginas"
+
+[[casos]]
+entradas = ["ana", "12", "beto", "15", "carla", "3", "fin"]
+salida = '''
+Impreso: ana (12 páginas)
+Falta papel: beto (15 páginas)
+Hojas: 8, en cola: 2
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Hojas: 20, en cola: 0
+'''
+
+[[casos]]
+entradas = ["ana", "5", "beto", "5", "carla", "10", "fin"]
+salida = '''
+Impreso: ana (5 páginas)
+Impreso: beto (5 páginas)
+Impreso: carla (10 páginas)
+Hojas: 0, en cola: 0
+'''
+
+[[casos]]
+entradas = ["diego", "25", "eva", "2", "fin"]
+salida = '''
+Falta papel: diego (25 páginas)
+Hojas: 20, en cola: 2
+'''
+
+[[casos]]
+entradas = ["ana", "8", "beto", "4", "ana", "6", "carla", "3", "leo", "2", "fin"]
+salida = '''
+Impreso: ana (8 páginas)
+Impreso: beto (4 páginas)
+Impreso: ana (6 páginas)
+Falta papel: carla (3 páginas)
+Hojas: 2, en cola: 2
+'''
+
+[[casos]]
+entradas = ["ana", "20", "fin"]
+salida = '''
+Impreso: ana (20 páginas)
+Hojas: 0, en cola: 0
+'''
+
+[[casos]]
+entradas = ["ana", "0", "-2", "21", "beto", "1", "fin"]
+salida = '''
+Páginas inválidas: deben ser 1 o más
+Páginas inválidas: deben ser 1 o más
+Falta papel: ana (21 páginas)
+Hojas: 20, en cola: 2
+'''
+
+[[casos]]
+entradas = ["ana", "2", "beto", "2", "carla", "2", "diego", "2", "fin"]
+salida = '''
+Impreso: ana (2 páginas)
+Impreso: beto (2 páginas)
+Impreso: carla (2 páginas)
+Impreso: diego (2 páginas)
+Hojas: 12, en cola: 0
+'''

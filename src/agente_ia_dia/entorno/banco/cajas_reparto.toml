@@ -1,0 +1,192 @@
+id = "cajas_reparto"
+titulo = "Las cajas del reparto"
+reservado = true
+enunciado = '''
+Un almacén de barrio de Valparaíso arma pedidos para repartir a domicilio. Los productos de un pedido salen de la bodega de a uno, en el orden en que fueron anotados, y el repartidor los va acomodando en cajas. Cada caja soporta hasta 12 kg, los 12 kg incluidos. Al comenzar el pedido hay una caja abierta y vacía. Escribe un programa que pida el peso en kilos (entero) de cada producto, de a uno y en orden, hasta que se ingrese 0. El programa no sabe de antemano cuántos productos tiene el pedido.
+
+El programa debe definir y usar una función:
+- mayor(a, b): recibe dos números y retorna el mayor de ellos. No muestra nada en pantalla.
+
+Reglas:
+- Fin del pedido: el valor 0 indica que no hay más productos. No es un peso y no se procesa.
+- Producto voluminoso: peso mayor que 12 kg. No va en caja: se despacha aparte, no se cuenta como embalado y no altera la caja abierta.
+- Producto que cabe: el peso de la caja abierta más el del producto no supera los 12 kg. El producto se agrega a la caja abierta.
+- Producto que no cabe: la caja abierta se cierra tal como está y se abre una caja nueva que parte con ese producto.
+- Última caja: al terminar el pedido, si la caja abierta tiene al menos un producto, se cierra y se cuenta. Si está vacía, no se cuenta.
+- Peso total embalado: la suma de los pesos de los productos que fueron a cajas.
+- Caja más pesada: el peso de la caja cerrada con mayor peso. Si no se cerró ninguna caja, se informa "sin cajas".
+
+Al terminar, el programa muestra exactamente estas cinco líneas. La última dice "Caja más pesada: N" o "Caja más pesada: sin cajas".
+
+Cajas cerradas: 2
+Productos embalados: 4
+Despachados aparte: 0
+Peso total embalado: 17
+Caja más pesada: 9
+'''
+solucion = '''
+def mayor(a, b):
+    if a > b:
+        return a
+    else:
+        return b
+
+
+cajas = 0
+embalados = 0
+aparte = 0
+peso_total = 0
+caja_abierta = 0
+mas_pesada = 0
+
+peso = int(input("Peso del producto (0 para terminar): "))
+while peso != 0:
+    if peso > 12:
+        aparte += 1
+    else:
+        if caja_abierta + peso <= 12:
+            caja_abierta += peso
+        else:
+            cajas += 1
+            mas_pesada = mayor(mas_pesada, caja_abierta)
+            caja_abierta = peso
+        embalados += 1
+        peso_total += peso
+    peso = int(input("Peso del producto (0 para terminar): "))
+
+if caja_abierta > 0:
+    cajas += 1
+    mas_pesada = mayor(mas_pesada, caja_abierta)
+
+print(f"Cajas cerradas: {cajas}")
+print(f"Productos embalados: {embalados}")
+print(f"Despachados aparte: {aparte}")
+print(f"Peso total embalado: {peso_total}")
+if cajas == 0:
+    print("Caja más pesada: sin cajas")
+else:
+    print(f"Caja más pesada: {mas_pesada}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir mayor con sus dos parámetros, de modo que retorne el mayor en vez de mostrarlo." },
+    { componente = "variables", descripcion = "Dejar en cero las cajas cerradas, los embalados, los despachados aparte, el peso total, la caja abierta y la más pesada." },
+    { componente = "ciclos", descripcion = "Leer pesos hasta que llegue 0, leyendo uno antes del ciclo y otro al final de cada vuelta, sin procesar el 0." },
+    { componente = "condicionales", descripcion = "Despachar aparte el producto de más de 12 kg, sin embalarlo ni tocar la caja abierta." },
+    { componente = "condicionales", descripcion = "Si el producto cabe (la caja más el producto no supera 12), agregarlo a la caja abierta." },
+    { componente = "funciones", descripcion = "Si no cabe, cerrar la caja, actualizar la más pesada llamando a mayor y guardando lo que retorna, y abrir otra con el producto." },
+    { componente = "variables", descripcion = "Contar el producto como embalado y sumar su peso al total solo si fue a una caja." },
+    { componente = "condicionales", descripcion = "Al terminar, cerrar y contar la última caja solo si tiene algún producto." },
+    { componente = "condicionales", descripcion = "Mostrar las cinco líneas, con \"sin cajas\" si no se cerró ninguna caja." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Escribir al revés la comparación dentro de mayor, de modo que retorna el menor."
+correcto = 'if a > b:'
+errado = 'if a < b:'
+
+[[errores]]
+paso = 4
+descripcion = "Contar el producto voluminoso como embalado y sumar su peso."
+correcto = "        aparte += 1"
+errado = "        aparte += 1\n        embalados += 1\n        peso_total += peso"
+
+[[errores]]
+paso = 5
+descripcion = "Usar «menor que 12» en vez de «menor o igual», de modo que una caja nunca llega justo a 12 kg."
+correcto = 'if caja_abierta + peso <= 12:'
+errado = 'if caja_abierta + peso < 12:'
+
+[[errores]]
+paso = 6
+descripcion = "Actualizar la más pesada después de reiniciar la caja abierta, de modo que se compara el peso del producto nuevo."
+correcto = "            mas_pesada = mayor(mas_pesada, caja_abierta)\n            caja_abierta = peso"
+errado = "            caja_abierta = peso\n            mas_pesada = mayor(mas_pesada, caja_abierta)"
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a mayor sin guardar lo que retorna."
+correcto = "            mas_pesada = mayor(mas_pesada, caja_abierta)"
+errado = "            mayor(mas_pesada, caja_abierta)"
+
+[[errores]]
+paso = 8
+descripcion = "Olvidar cerrar la última caja al terminar el pedido."
+correcto = "if caja_abierta > 0:\n    cajas += 1\n    mas_pesada = mayor(mas_pesada, caja_abierta)\n"
+errado = ""
+
+[[errores]]
+paso = 8
+descripcion = "Cerrar y contar la última caja aunque esté vacía."
+correcto = 'if caja_abierta > 0:'
+errado = 'if caja_abierta >= 0:'
+
+[[casos]]
+entradas = [5, 4, 6, 2, 0]
+salida = '''
+Cajas cerradas: 2
+Productos embalados: 4
+Despachados aparte: 0
+Peso total embalado: 17
+Caja más pesada: 9
+'''
+
+[[casos]]
+entradas = [7, 14, 5, 3, 0]
+salida = '''
+Cajas cerradas: 2
+Productos embalados: 3
+Despachados aparte: 1
+Peso total embalado: 15
+Caja más pesada: 12
+'''
+
+[[casos]]
+entradas = [6, 8, 9, 1, 10, 0]
+salida = '''
+Cajas cerradas: 4
+Productos embalados: 5
+Despachados aparte: 0
+Peso total embalado: 34
+Caja más pesada: 10
+'''
+
+[[casos]]
+entradas = [13, 0]
+salida = '''
+Cajas cerradas: 0
+Productos embalados: 0
+Despachados aparte: 1
+Peso total embalado: 0
+Caja más pesada: sin cajas
+'''
+
+[[casos]]
+entradas = [3, 3, 3, 3, 3, 0]
+salida = '''
+Cajas cerradas: 2
+Productos embalados: 5
+Despachados aparte: 0
+Peso total embalado: 15
+Caja más pesada: 12
+'''
+
+[[casos]]
+entradas = [0]
+salida = '''
+Cajas cerradas: 0
+Productos embalados: 0
+Despachados aparte: 0
+Peso total embalado: 0
+Caja más pesada: sin cajas
+'''
+
+[[casos]]
+entradas = [10, 1, 20, 11, 4, 0]
+salida = '''
+Cajas cerradas: 3
+Productos embalados: 4
+Despachados aparte: 1
+Peso total embalado: 26
+Caja más pesada: 11
+'''

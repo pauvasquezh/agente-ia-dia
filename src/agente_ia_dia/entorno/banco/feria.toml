@@ -1,0 +1,226 @@
+id = "feria"
+titulo = "El puesto de sopaipillas de la feria"
+reservado = true
+enunciado = '''
+Un puesto de sopaipillas de la feria parte el día con una cantidad de sopaipillas preparadas y atiende los pedidos en el orden en que llegan. Escribe un programa que pida el stock inicial, insistiendo hasta recibir uno válido, el precio por unidad y la cantidad de pedidos del día, y luego las unidades de cada pedido.
+
+El programa debe definir y usar dos funciones:
+- unidades_vendidas(pedido, stock): retorna cuántas unidades se le pueden vender a un pedido con el stock que queda. No muestra nada en pantalla.
+- cobro(unidades, precio_unidad): retorna el monto en pesos que se cobra por esas unidades. No muestra nada en pantalla.
+
+Reglas:
+- Stock inicial válido: un entero entre 1 y 500, ambos incluidos. Si no lo es, el programa muestra "Stock inválido: debe estar entre 1 y 500" y vuelve a pedirlo.
+- Precio por unidad, cantidad de pedidos y unidades de cada pedido: enteros mayores que 0. No se validan.
+- Unidades vendidas: si el stock alcanza, se vende el pedido completo; si no alcanza, se vende lo que queda (que puede ser 0).
+- Cobro: cada unidad vale el precio por unidad, pero si se venden 12 unidades o más en un mismo pedido, el monto completo tiene un 10% de descuento (se calcula como monto * 9 // 10).
+- Después de cada pedido, el stock baja en las unidades vendidas.
+- Pedido incompleto: aquel en que se vendieron menos unidades de las pedidas, incluidos los que no recibieron nada.
+- Por cada pedido el programa muestra su número (desde 1) y lo vendido, con uno de estos tres formatos:
+  - "Pedido 1: 5 unidades, $1500" si se vendió completo.
+  - "Pedido 2: 3 unidades, $900 (incompleto)" si se vendió solo una parte.
+  - "Pedido 3: sin stock" si no se vendió nada.
+
+Después de las líneas de cada pedido, el programa muestra exactamente estas cuatro líneas:
+
+Unidades vendidas: 8
+Recaudación: $2400
+Pedidos incompletos: 2
+Stock final: 0
+'''
+solucion = '''
+def unidades_vendidas(pedido, stock):
+    if pedido <= stock:
+        return pedido
+    else:
+        return stock
+
+
+def cobro(unidades, precio_unidad):
+    total = unidades * precio_unidad
+    if unidades >= 12:
+        total = total * 9 // 10
+    return total
+
+
+stock = int(input("Stock inicial: "))
+while stock < 1 or stock > 500:
+    print("Stock inválido: debe estar entre 1 y 500")
+    stock = int(input("Stock inicial: "))
+precio = int(input("Precio por unidad: "))
+pedidos = int(input("Cantidad de pedidos: "))
+
+vendidas = 0
+recaudacion = 0
+incompletos = 0
+
+for numero in range(1, pedidos + 1):
+    pedido = int(input(f"Pedido {numero}, unidades: "))
+    unidades = unidades_vendidas(pedido, stock)
+    monto = cobro(unidades, precio)
+    stock -= unidades
+    vendidas += unidades
+    recaudacion += monto
+    if unidades == 0:
+        print(f"Pedido {numero}: sin stock")
+        incompletos += 1
+    elif unidades < pedido:
+        print(f"Pedido {numero}: {unidades} unidades, ${monto} (incompleto)")
+        incompletos += 1
+    else:
+        print(f"Pedido {numero}: {unidades} unidades, ${monto}")
+
+print(f"Unidades vendidas: {vendidas}")
+print(f"Recaudación: ${recaudacion}")
+print(f"Pedidos incompletos: {incompletos}")
+print(f"Stock final: {stock}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir unidades_vendidas con sus dos parámetros, de modo que retorne lo que se vende en vez de mostrarlo." },
+    { componente = "funciones", descripcion = "Definir cobro con sus dos parámetros, usando las unidades que recibe y no otra variable del programa." },
+    { componente = "condicionales", descripcion = "Dentro de cobro, aplicar el 10% de descuento cuando se venden 12 unidades o más." },
+    { componente = "ciclos", descripcion = "Pedir el stock inicial y volver a pedirlo mientras no esté entre 1 y 500." },
+    { componente = "ciclos", descripcion = "Pedir las unidades de cada pedido con un for que los numere desde 1." },
+    { componente = "funciones", descripcion = "Con cada pedido, llamar a unidades_vendidas y a cobro con los argumentos en orden y guardar lo que retornan." },
+    { componente = "variables", descripcion = "Descontar del stock las unidades vendidas y sumarlas a los totales." },
+    { componente = "condicionales", descripcion = "Mostrar el pedido como completo, incompleto o sin stock, contando los incompletos." },
+    { componente = "variables", descripcion = "Mostrar las cuatro líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar las unidades dentro de unidades_vendidas en vez de retornarlas."
+correcto = '        return pedido'
+errado = '        print(pedido)'
+
+[[errores]]
+paso = 2
+descripcion = "Usar dentro de cobro la variable pedido del programa principal en vez del parámetro unidades."
+correcto = 'total = unidades * precio_unidad'
+errado = 'total = pedido * precio_unidad'
+
+[[errores]]
+paso = 3
+descripcion = "Dejar sin descuento el pedido de exactamente 12 unidades."
+correcto = 'if unidades >= 12:'
+errado = 'if unidades > 12:'
+
+[[errores]]
+paso = 4
+descripcion = "Unir con and las dos condiciones del stock inicial, de modo que ninguno se rechaza."
+correcto = 'while stock < 1 or stock > 500:'
+errado = 'while stock < 1 and stock > 500:'
+
+[[errores]]
+paso = 5
+descripcion = "Numerar los pedidos desde 0."
+correcto = 'range(1, pedidos + 1)'
+errado = 'range(pedidos)'
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a cobro con los argumentos en el orden contrario."
+correcto = 'monto = cobro(unidades, precio)'
+errado = 'monto = cobro(precio, unidades)'
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a cobro sin guardar lo que retorna y calcular el monto a mano, sin el descuento."
+correcto = 'monto = cobro(unidades, precio)'
+errado = "cobro(unidades, precio)\n    monto = unidades * precio"
+
+[[errores]]
+paso = 7
+descripcion = "Descontar del stock las unidades pedidas en vez de las vendidas."
+correcto = 'stock -= unidades'
+errado = 'stock -= pedido'
+
+[[errores]]
+paso = 8
+descripcion = "Contar como incompletos solo los pedidos sin stock, olvidando los que recibieron una parte."
+correcto = "(incompleto)\")\n        incompletos += 1"
+errado = "(incompleto)\")"
+
+[[casos]]
+entradas = [8, 300, 3, 5, 6, 4]
+salida = '''
+Pedido 1: 5 unidades, $1500
+Pedido 2: 3 unidades, $900 (incompleto)
+Pedido 3: sin stock
+Unidades vendidas: 8
+Recaudación: $2400
+Pedidos incompletos: 2
+Stock final: 0
+'''
+
+[[casos]]
+entradas = [0, 600, 50, 250, 3, 12, 20, 15]
+salida = '''
+Stock inválido: debe estar entre 1 y 500
+Stock inválido: debe estar entre 1 y 500
+Pedido 1: 12 unidades, $2700
+Pedido 2: 20 unidades, $4500
+Pedido 3: 15 unidades, $3375
+Unidades vendidas: 47
+Recaudación: $10575
+Pedidos incompletos: 0
+Stock final: 3
+'''
+
+[[casos]]
+entradas = [100, 300, 4, 11, 12, 13, 2]
+salida = '''
+Pedido 1: 11 unidades, $3300
+Pedido 2: 12 unidades, $3240
+Pedido 3: 13 unidades, $3510
+Pedido 4: 2 unidades, $600
+Unidades vendidas: 38
+Recaudación: $10650
+Pedidos incompletos: 0
+Stock final: 62
+'''
+
+[[casos]]
+entradas = [10, 500, 3, 4, 6, 1]
+salida = '''
+Pedido 1: 4 unidades, $2000
+Pedido 2: 6 unidades, $3000
+Pedido 3: sin stock
+Unidades vendidas: 10
+Recaudación: $5000
+Pedidos incompletos: 1
+Stock final: 0
+'''
+
+[[casos]]
+entradas = [30, 200, 4, 10, 25, 3, 2]
+salida = '''
+Pedido 1: 10 unidades, $2000
+Pedido 2: 20 unidades, $3600 (incompleto)
+Pedido 3: sin stock
+Pedido 4: sin stock
+Unidades vendidas: 30
+Recaudación: $5600
+Pedidos incompletos: 3
+Stock final: 0
+'''
+
+[[casos]]
+entradas = [2, 1000, 1, 2]
+salida = '''
+Pedido 1: 2 unidades, $2000
+Unidades vendidas: 2
+Recaudación: $2000
+Pedidos incompletos: 0
+Stock final: 0
+'''
+
+[[casos]]
+entradas = [500, 400, 2, 12, 2]
+salida = '''
+Pedido 1: 12 unidades, $4320
+Pedido 2: 2 unidades, $800
+Unidades vendidas: 14
+Recaudación: $5120
+Pedidos incompletos: 0
+Stock final: 486
+'''

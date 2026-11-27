@@ -1,0 +1,192 @@
+id = "podio"
+titulo = "El podio de salto largo"
+enunciado = '''
+En el campeonato escolar de atletismo, la prueba de salto largo se decide por la mejor marca de la jornada. El juez anota cada salto a medida que ocurre y, al terminar, la organización necesita saber de inmediato quién sube al podio. Escribe un programa que pida, de a una y en orden, la marca en centímetros de cada salto, hasta que se ingrese -1. El programa no sabe de antemano cuántos saltos habrá.
+
+Reglas:
+- Fin de la jornada: el valor -1 indica que no hay más saltos. No es una marca y no se procesa.
+- Marca inválida: cualquier otro valor negativo es un error del juez. El programa muestra "Marca inválida", no lo cuenta como salto y sigue con el siguiente.
+- Salto nulo: marca igual a 0. Se cuenta como salto, pero no compite por el podio.
+- Salto válido: marca mayor que 0.
+- Mejor marca: la marca más alta entre los saltos válidos.
+- Segunda mejor marca: la marca más alta que sea estrictamente menor que la mejor. Igualar la mejor marca no la convierte en segunda. Si no existe ninguna marca válida menor que la mejor, se informa "sin segunda marca".
+- Salto del récord: el número del salto (1, 2, 3...) en que se logró la mejor marca, contando también los nulos. Si la mejor marca se repite, se informa el primero.
+- Sin marcas válidas: si no hubo ningún salto válido, en lugar de las tres líneas del podio se muestra solo "Sin marcas válidas".
+
+Por ejemplo, con las marcas 612, 598, 0, 630 y 612, al terminar el programa muestra exactamente estas cinco líneas:
+
+Mejor marca: 630 cm
+Segunda mejor marca: 612 cm
+Salto del récord: 4
+Saltos nulos: 1
+Total de saltos: 5
+'''
+solucion = '''
+mejor = 0
+segunda = 0
+salto_record = 0
+nulos = 0
+saltos = 0
+
+marca = int(input("Marca en cm (-1 para terminar): "))
+while marca != -1:
+    if marca < 0:
+        print("Marca inválida")
+    else:
+        saltos += 1
+        if marca == 0:
+            nulos += 1
+        elif marca > mejor:
+            segunda = mejor
+            mejor = marca
+            salto_record = saltos
+        elif marca < mejor and marca > segunda:
+            segunda = marca
+    marca = int(input("Marca en cm (-1 para terminar): "))
+
+if mejor == 0:
+    print("Sin marcas válidas")
+else:
+    print(f"Mejor marca: {mejor} cm")
+    if segunda == 0:
+        print("Segunda mejor marca: sin segunda marca")
+    else:
+        print(f"Segunda mejor marca: {segunda} cm")
+    print(f"Salto del récord: {salto_record}")
+print(f"Saltos nulos: {nulos}")
+print(f"Total de saltos: {saltos}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero la mejor y la segunda marca, el salto del récord, los nulos y el total de saltos." },
+    { componente = "ciclos", descripcion = "Leer marcas hasta que llegue -1, leyendo una antes del ciclo y otra al final de cada vuelta, sin procesar el -1." },
+    { componente = "condicionales", descripcion = "Descartar las marcas negativas con el mensaje \"Marca inválida\", sin contarlas como salto." },
+    { componente = "condicionales", descripcion = "Contar cada salto y, si la marca es 0, contarlo como nulo sin que compita por el podio." },
+    { componente = "condicionales", descripcion = "Si la marca supera a la mejor, pasar primero la mejor a segunda, después reemplazar la mejor y guardar el número del salto." },
+    { componente = "condicionales", descripcion = "Si la marca es menor que la mejor pero mayor que la segunda, reemplazar la segunda." },
+    { componente = "condicionales", descripcion = "Al final, mostrar \"Sin marcas válidas\" si no hubo saltos válidos, y \"sin segunda marca\" si la segunda quedó en cero." },
+    { componente = "variables", descripcion = "Mostrar las líneas del informe con la cantidad de nulos y el total de saltos." },
+]
+
+[[errores]]
+paso = 5
+descripcion = "Reemplazar la mejor marca antes de pasarla a segunda, de modo que la segunda queda igual a la nueva mejor."
+correcto = "            segunda = mejor\n            mejor = marca"
+errado = "            mejor = marca\n            segunda = mejor"
+
+[[errores]]
+paso = 5
+descripcion = "Comparar con >= la mejor marca, de modo que igualarla cambia el salto del récord y la pasa a segunda."
+correcto = 'elif marca > mejor:'
+errado = 'elif marca >= mejor:'
+
+[[errores]]
+paso = 6
+descripcion = "Olvidar que la segunda debe ser estrictamente menor que la mejor."
+correcto = 'elif marca < mejor and marca > segunda:'
+errado = 'elif marca > segunda:'
+
+[[errores]]
+paso = 2
+descripcion = "Usar el 0 como señal de término, confundiéndolo con el salto nulo."
+correcto = 'while marca != -1:'
+errado = 'while marca > 0:'
+
+[[errores]]
+paso = 3
+descripcion = "Contar la marca inválida como salto."
+correcto = 'print("Marca inválida")'
+errado = "print(\"Marca inválida\")\n        saltos += 1"
+
+[[errores]]
+paso = 7
+descripcion = "Decidir que no hay marcas válidas por la cantidad de saltos, que también cuenta los nulos."
+correcto = 'if mejor == 0:'
+errado = 'if saltos == 0:'
+
+[[casos]]
+entradas = ["612", "598", "0", "630", "612", "-1"]
+salida = '''
+Mejor marca: 630 cm
+Segunda mejor marca: 612 cm
+Salto del récord: 4
+Saltos nulos: 1
+Total de saltos: 5
+'''
+
+[[casos]]
+entradas = ["640", "640", "615", "-1"]
+salida = '''
+Mejor marca: 640 cm
+Segunda mejor marca: 615 cm
+Salto del récord: 1
+Saltos nulos: 0
+Total de saltos: 3
+'''
+
+[[casos]]
+entradas = ["0", "0", "588", "-1"]
+salida = '''
+Mejor marca: 588 cm
+Segunda mejor marca: sin segunda marca
+Salto del récord: 3
+Saltos nulos: 2
+Total de saltos: 3
+'''
+
+[[casos]]
+entradas = ["601", "-1"]
+salida = '''
+Mejor marca: 601 cm
+Segunda mejor marca: sin segunda marca
+Salto del récord: 1
+Saltos nulos: 0
+Total de saltos: 1
+'''
+
+[[casos]]
+entradas = ["590", "605", "620", "0", "620", "611", "-1"]
+salida = '''
+Mejor marca: 620 cm
+Segunda mejor marca: 611 cm
+Salto del récord: 3
+Saltos nulos: 1
+Total de saltos: 6
+'''
+
+[[casos]]
+entradas = ["0", "0", "-1"]
+salida = '''
+Sin marcas válidas
+Saltos nulos: 2
+Total de saltos: 2
+'''
+
+[[casos]]
+entradas = ["-1"]
+salida = '''
+Sin marcas válidas
+Saltos nulos: 0
+Total de saltos: 0
+'''
+
+[[casos]]
+entradas = ["-5", "500", "-20", "510", "-1"]
+salida = '''
+Marca inválida
+Marca inválida
+Mejor marca: 510 cm
+Segunda mejor marca: 500 cm
+Salto del récord: 2
+Saltos nulos: 0
+Total de saltos: 2
+'''
+
+[[casos]]
+entradas = ["550", "550", "550", "-1"]
+salida = '''
+Mejor marca: 550 cm
+Segunda mejor marca: sin segunda marca
+Salto del récord: 1
+Saltos nulos: 0
+Total de saltos: 3
+'''

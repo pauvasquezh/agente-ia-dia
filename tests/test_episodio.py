@@ -65,3 +65,14 @@ def test_un_episodio_con_el_pipeline_fijo():
 
 def test_la_misma_semilla_da_el_mismo_episodio():
     assert episodio("bajo", 3, sin_ayuda) == episodio("bajo", 3, sin_ayuda)
+
+
+def test_los_ejercicios_reservados_solo_aparecen_con_semillas_reservadas():
+    reservados = set(cargar_banco(reservados=True)) - set(BANCO)
+
+    def vistos(semilla):
+        registro = episodio("alto", semilla, sin_ayuda)
+        return {r["ejercicio"] for r in registro["practica"] + registro["postprueba"]}
+
+    assert not any(vistos(semilla) & reservados for semilla in range(1, 6))
+    assert any(vistos(semilla) & reservados for semilla in range(201, 206))

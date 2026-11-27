@@ -1,0 +1,205 @@
+id = "combustible"
+titulo = "El rendimiento de combustible"
+enunciado = '''
+Una persona quiere saber qué tan eficiente fue su auto en un viaje, en el que pudo cargar combustible varias veces. Escribe un programa que pida los kilómetros recorridos (entero), el precio por litro (entero, en pesos) y luego los litros de cada carga (decimal, por ejemplo 38.4), de a una, hasta que se ingrese 0. El programa no sabe de antemano cuántas cargas hubo. Al final informa el rendimiento, el gasto y la clasificación del rendimiento.
+
+El programa debe definir y usar una función:
+- clasificar(rendimiento): recibe el rendimiento en kilómetros por litro y retorna el texto "Bajo", "Normal" o "Alto". No muestra nada en pantalla.
+
+Reglas:
+- Kilómetros válidos: un entero mayor que 0. Si no lo es, el programa muestra "Valor inválido: los kilómetros deben ser mayores que 0" y vuelve a pedirlos.
+- Precio por litro: un entero. No se valida.
+- Fin de las cargas: el valor 0 indica que no hay más cargas. No es una carga y no se procesa.
+- Carga inválida: una carga negativa. El programa muestra "Carga inválida", no la suma y sigue con la siguiente.
+- Litros totales: la suma de las cargas válidas.
+- Rendimiento: kilómetros divididos por litros totales.
+- Gasto: litros totales multiplicados por el precio por litro.
+- Clasificación: rendimiento menor que 8 es "Bajo"; de 8 a menos de 14 es "Normal"; 14 o más es "Alto".
+- El rendimiento se muestra con un decimal y el gasto sin decimales.
+
+Al terminar, si hubo al menos una carga válida, el programa muestra exactamente estas tres líneas. Si no hubo ninguna, muestra solo "Sin cargas registradas".
+
+Rendimiento: 15.0 km/L
+Gasto: $37500
+Clasificación: Alto
+'''
+solucion = '''
+def clasificar(rendimiento):
+    if rendimiento >= 14:
+        return "Alto"
+    elif rendimiento >= 8:
+        return "Normal"
+    else:
+        return "Bajo"
+
+
+km = int(input("Kilómetros recorridos: "))
+while km <= 0:
+    print("Valor inválido: los kilómetros deben ser mayores que 0")
+    km = int(input("Kilómetros recorridos: "))
+precio = int(input("Precio por litro: "))
+
+litros = 0
+carga = float(input("Litros de la primera carga (0 si no hubo cargas): "))
+while carga != 0:
+    if carga < 0:
+        print("Carga inválida")
+    else:
+        litros += carga
+    carga = float(input("Litros de la carga siguiente (0 para terminar): "))
+
+if litros == 0:
+    print("Sin cargas registradas")
+else:
+    rendimiento = km / litros
+    gasto = litros * precio
+    clasificacion = clasificar(rendimiento)
+    print(f"Rendimiento: {rendimiento:.1f} km/L")
+    print(f"Gasto: ${gasto:.0f}")
+    print(f"Clasificación: {clasificacion}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir clasificar con el rendimiento como parámetro, de modo que retorne el texto en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de clasificar, revisar primero el tramo Alto (14 o más), luego Normal (8 o más) y dejar Bajo para el resto." },
+    { componente = "ciclos", descripcion = "Pedir los kilómetros y volver a pedirlos mientras no sean mayores que 0." },
+    { componente = "variables", descripcion = "Dejar los litros totales en cero y leer cada carga como decimal con float." },
+    { componente = "ciclos", descripcion = "Leer cargas hasta que llegue 0, leyendo una antes del ciclo y otra al final de cada vuelta, sin procesar el 0." },
+    { componente = "condicionales", descripcion = "Descartar las cargas negativas con el mensaje \"Carga inválida\" y sumar las demás a los litros totales." },
+    { componente = "condicionales", descripcion = "Si no hubo cargas válidas, mostrar solo \"Sin cargas registradas\", sin dividir por cero." },
+    { componente = "funciones", descripcion = "Llamar a clasificar con el rendimiento y guardar el texto que retorna." },
+    { componente = "variables", descripcion = "Calcular el rendimiento y el gasto, y mostrar las tres líneas con el rendimiento en un decimal y el gasto sin decimales." },
+]
+
+[[errores]]
+paso = 2
+descripcion = "Revisar primero el tramo Normal, de modo que el tramo Alto nunca se alcanza."
+correcto = "    if rendimiento >= 14:\n        return \"Alto\"\n    elif rendimiento >= 8:\n        return \"Normal\""
+errado = "    if rendimiento >= 8:\n        return \"Normal\"\n    elif rendimiento >= 14:\n        return \"Alto\""
+
+[[errores]]
+paso = 2
+descripcion = "Dejar fuera del tramo Alto el rendimiento de exactamente 14."
+correcto = "if rendimiento >= 14:"
+errado = "if rendimiento > 14:"
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar «Bajo» dentro de clasificar en vez de retornarlo."
+correcto = "return \"Bajo\""
+errado = "print(\"Bajo\")"
+
+[[errores]]
+paso = 3
+descripcion = "Validar los kilómetros con < 0, dejando pasar el 0."
+correcto = "while km <= 0:"
+errado = "while km < 0:"
+
+[[errores]]
+paso = 4
+descripcion = "Convertir la carga con int, que falla con un valor decimal."
+correcto = "carga = float(input(\"Litros de la primera carga (0 si no hubo cargas): \"))"
+errado = "carga = int(input(\"Litros de la primera carga (0 si no hubo cargas): \"))"
+
+[[errores]]
+paso = 6
+descripcion = "Reemplazar los litros totales por la carga en vez de sumarla."
+correcto = "litros += carga"
+errado = "litros = carga"
+
+[[errores]]
+paso = 6
+descripcion = "Sumar también las cargas inválidas."
+correcto = "    else:\n        litros += carga"
+errado = "    litros += carga"
+
+[[errores]]
+paso = 7
+descripcion = "Escribir mal la condición de «sin cargas», de modo que se divide por cero."
+correcto = "if litros == 0:"
+errado = "if litros < 0:"
+
+[[errores]]
+paso = 9
+descripcion = "Calcular el gasto con los kilómetros en vez de los litros."
+correcto = "gasto = litros * precio"
+errado = "gasto = km * precio"
+
+[[errores]]
+paso = 9
+descripcion = "Mostrar el rendimiento sin dejarlo en un decimal."
+correcto = "{rendimiento:.1f}"
+errado = "{rendimiento}"
+
+[[casos]]
+entradas = ["450", "1250", "30", "0"]
+salida = '''
+Rendimiento: 15.0 km/L
+Gasto: $37500
+Clasificación: Alto
+'''
+
+[[casos]]
+entradas = ["450", "1250", "20.5", "9.5", "0"]
+salida = '''
+Rendimiento: 15.0 km/L
+Gasto: $37500
+Clasificación: Alto
+'''
+
+[[casos]]
+entradas = ["300", "1300", "38.4", "0"]
+salida = '''
+Rendimiento: 7.8 km/L
+Gasto: $49920
+Clasificación: Bajo
+'''
+
+[[casos]]
+entradas = ["280", "1200", "20", "0"]
+salida = '''
+Rendimiento: 14.0 km/L
+Gasto: $24000
+Clasificación: Alto
+'''
+
+[[casos]]
+entradas = ["160", "1000", "12", "8", "0"]
+salida = '''
+Rendimiento: 8.0 km/L
+Gasto: $20000
+Clasificación: Normal
+'''
+
+[[casos]]
+entradas = ["0", "-5", "500", "1100", "-10", "25.5", "0"]
+salida = '''
+Valor inválido: los kilómetros deben ser mayores que 0
+Valor inválido: los kilómetros deben ser mayores que 0
+Carga inválida
+Rendimiento: 19.6 km/L
+Gasto: $28050
+Clasificación: Alto
+'''
+
+[[casos]]
+entradas = ["520", "1250", "40.5", "0"]
+salida = '''
+Rendimiento: 12.8 km/L
+Gasto: $50625
+Clasificación: Normal
+'''
+
+[[casos]]
+entradas = ["100", "1000", "0"]
+salida = '''
+Sin cargas registradas
+'''
+
+[[casos]]
+entradas = ["100", "1000", "20", "-3", "0"]
+salida = '''
+Carga inválida
+Rendimiento: 5.0 km/L
+Gasto: $20000
+Clasificación: Bajo
+'''

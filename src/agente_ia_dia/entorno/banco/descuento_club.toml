@@ -1,0 +1,195 @@
+id = "descuento_club"
+titulo = "El descuento del club"
+enunciado = '''
+Un club de compras quiere un programa para su caja. Por cada compra pide el monto (un entero) y si el cliente tiene tarjeta del club ("si" o "no"), y muestra cuánto debe pagar. Las compras terminan cuando se ingresa 0 como monto; en ese caso no se pregunta por la tarjeta. El programa no sabe de antemano cuántas compras habrá.
+
+El programa debe definir y usar dos funciones:
+- aplicar_descuento(monto, porcentaje): recibe un monto y un porcentaje, y retorna el monto ya rebajado en ese porcentaje. El descuento se calcula con división entera, monto * porcentaje // 100, para no tener decimales. No muestra nada en pantalla.
+- monto_final(monto, tarjeta): recibe el monto de la compra y la respuesta "si" o "no", y retorna lo que el cliente debe pagar aplicando las reglas. Usa aplicar_descuento. No muestra nada en pantalla.
+
+Reglas:
+- Descuento por monto: si el monto es superior a $50000 (estrictamente mayor), se rebaja un 10%.
+- Descuento del club: si el cliente tiene tarjeta, se rebaja además un 5% adicional calculado sobre el monto ya descontado (no sobre el monto original). Este 5% se aplica en toda compra con tarjeta, sea o no superior a $50000.
+- Respuesta válida: exactamente "si" o "no", en minúsculas. Si no lo es, el programa muestra "Respuesta inválida: ingresa si o no" y vuelve a preguntar.
+- Por cada compra el programa muestra su número (desde 1) y lo que se paga, por ejemplo "Compra 1: $47500".
+- Ahorro total: la suma de lo que se rebajó en todas las compras.
+
+Por ejemplo, con las compras (50000, si), (80000, si), (80000, no) y (30000, si), el programa muestra exactamente:
+
+Compra 1: $47500
+Compra 2: $68400
+Compra 3: $72000
+Compra 4: $28500
+Compras: 4
+Con tarjeta del club: 3
+Total cobrado: $216400
+Ahorro total: $23600
+'''
+solucion = '''
+def aplicar_descuento(monto, porcentaje):
+    return monto - monto * porcentaje // 100
+
+
+def monto_final(monto, tarjeta):
+    final = monto
+    if monto > 50000:
+        final = aplicar_descuento(final, 10)
+    if tarjeta == "si":
+        final = aplicar_descuento(final, 5)
+    return final
+
+
+compras = 0
+con_tarjeta = 0
+total = 0
+ahorro = 0
+
+monto = int(input("Monto de la compra (0 para terminar): "))
+while monto != 0:
+    club = input("¿Tiene tarjeta del club? (si/no): ")
+    while club != "si" and club != "no":
+        print("Respuesta inválida: ingresa si o no")
+        club = input("¿Tiene tarjeta del club? (si/no): ")
+    compras += 1
+    if club == "si":
+        con_tarjeta += 1
+    pago = monto_final(monto, club)
+    total += pago
+    ahorro += monto - pago
+    print(f"Compra {compras}: ${pago}")
+    monto = int(input("Monto de la compra (0 para terminar): "))
+
+print(f"Compras: {compras}")
+print(f"Con tarjeta del club: {con_tarjeta}")
+print(f"Total cobrado: ${total}")
+print(f"Ahorro total: ${ahorro}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir aplicar_descuento con el monto y el porcentaje como parámetros, de modo que retorne el monto rebajado con división entera." },
+    { componente = "funciones", descripcion = "Definir monto_final con el monto y la tarjeta como parámetros, de modo que retorne lo que se paga en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de monto_final, rebajar el 10% solo si el monto es estrictamente mayor que 50000 y luego el 5% sobre lo ya rebajado si la tarjeta es \"si\"." },
+    { componente = "variables", descripcion = "Dejar en cero las compras, las compras con tarjeta, el total cobrado y el ahorro antes de leer." },
+    { componente = "ciclos", descripcion = "Leer compras hasta que el monto sea 0, leyendo el monto antes del ciclo y al final de cada vuelta." },
+    { componente = "ciclos", descripcion = "Volver a preguntar por la tarjeta mientras la respuesta no sea \"si\" ni \"no\"." },
+    { componente = "funciones", descripcion = "Llamar a monto_final con el monto y la respuesta, y usar lo que retorna para mostrar la compra." },
+    { componente = "variables", descripcion = "Acumular el total cobrado y el ahorro de cada compra, y mostrar las cuatro líneas finales." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Retornar el descuento en vez del monto ya rebajado."
+correcto = 'return monto - monto * porcentaje // 100'
+errado = 'return monto * porcentaje // 100'
+
+[[errores]]
+paso = 2
+descripcion = "Mostrar el monto dentro de monto_final en vez de retornarlo."
+correcto = 'return final'
+errado = 'print(final)'
+
+[[errores]]
+paso = 3
+descripcion = "Aplicar el 10% también a la compra de exactamente $50000."
+correcto = 'if monto > 50000:'
+errado = 'if monto >= 50000:'
+
+[[errores]]
+paso = 3
+descripcion = "Comparar la tarjeta con \"Si\" en mayúscula, de modo que el 5% nunca se aplica."
+correcto = 'if tarjeta == "si":'
+errado = 'if tarjeta == "Si":'
+
+[[errores]]
+paso = 3
+descripcion = "Calcular el 5% sobre el monto original en vez de sobre el monto ya descontado."
+correcto = 'final = aplicar_descuento(final, 5)'
+errado = 'final = final - monto * 5 // 100'
+
+[[errores]]
+paso = 6
+descripcion = "Unir con or las dos condiciones de la respuesta, de modo que toda respuesta se rechaza."
+correcto = 'while club != "si" and club != "no":'
+errado = 'while club != "si" or club != "no":'
+
+[[errores]]
+paso = 8
+descripcion = "Reemplazar el ahorro con el de cada compra en vez de acumularlo."
+correcto = 'ahorro += monto - pago'
+errado = 'ahorro = monto - pago'
+
+[[casos]]
+entradas = ["50000", "si", "80000", "si", "80000", "no", "30000", "si", "0"]
+salida = '''
+Compra 1: $47500
+Compra 2: $68400
+Compra 3: $72000
+Compra 4: $28500
+Compras: 4
+Con tarjeta del club: 3
+Total cobrado: $216400
+Ahorro total: $23600
+'''
+
+[[casos]]
+entradas = ["0"]
+salida = '''
+Compras: 0
+Con tarjeta del club: 0
+Total cobrado: $0
+Ahorro total: $0
+'''
+
+[[casos]]
+entradas = ["50000", "no", "0"]
+salida = '''
+Compra 1: $50000
+Compras: 1
+Con tarjeta del club: 0
+Total cobrado: $50000
+Ahorro total: $0
+'''
+
+[[casos]]
+entradas = ["50001", "no", "50001", "si", "0"]
+salida = '''
+Compra 1: $45001
+Compra 2: $42751
+Compras: 2
+Con tarjeta del club: 1
+Total cobrado: $87752
+Ahorro total: $12250
+'''
+
+[[casos]]
+entradas = ["99", "Si", "SI", "si", "0"]
+salida = '''
+Respuesta inválida: ingresa si o no
+Respuesta inválida: ingresa si o no
+Compra 1: $95
+Compras: 1
+Con tarjeta del club: 1
+Total cobrado: $95
+Ahorro total: $4
+'''
+
+[[casos]]
+entradas = ["120000", "si", "0"]
+salida = '''
+Compra 1: $102600
+Compras: 1
+Con tarjeta del club: 1
+Total cobrado: $102600
+Ahorro total: $17400
+'''
+
+[[casos]]
+entradas = ["10000", "no", "60000", "talvez", "no", "0"]
+salida = '''
+Compra 1: $10000
+Respuesta inválida: ingresa si o no
+Compra 2: $54000
+Compras: 2
+Con tarjeta del club: 0
+Total cobrado: $64000
+Ahorro total: $6000
+'''

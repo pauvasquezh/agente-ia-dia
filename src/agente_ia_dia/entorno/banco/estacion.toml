@@ -1,0 +1,208 @@
+id = "estacion"
+titulo = "La estación del fin del mundo"
+reservado = true
+enunciado = '''
+Un aeródromo de la Patagonia depende de una estación meteorológica automática para decidir si los vuelos pueden despegar. A los pilotos no les basta la temperatura actual: necesitan saber qué tan inestable estuvo el día. Escribe un programa que pida la cantidad de lecturas del día, insistiendo hasta recibir una válida, y luego las temperaturas, de a una y en orden. Cada lectura se compara con la inmediatamente anterior; la primera no tiene anterior.
+
+El programa debe definir y usar una función:
+- magnitud(anterior, actual): recibe dos lecturas y retorna la diferencia entre ellas, siempre positiva (o cero). No muestra nada en pantalla.
+
+Reglas:
+- Cantidad válida: un entero entre 1 y 24, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 24" y vuelve a pedirla.
+- Temperaturas: enteros en °C, pueden ser negativos. No se validan.
+- Cambio de una lectura: la magnitud de la diferencia entre la lectura y la anterior.
+- Cambio brusco: un cambio de 5 o más grados. Por cada cambio brusco el programa muestra en el momento una línea con el número de la lectura (desde 1), si fue subida o bajada y su magnitud, por ejemplo "Lectura 2: bajada brusca de 7 grados".
+- Amplitud térmica: la temperatura máxima del día menos la mínima.
+- Cambio más grande: el mayor cambio entre dos lecturas consecutivas, sea o no brusco. Si hubo una sola lectura, es 0.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Temperatura máxima: 16
+Temperatura mínima: 12
+Amplitud térmica: 4
+Cambios bruscos: 0
+Cambio más grande: 2
+'''
+solucion = '''
+def magnitud(anterior, actual):
+    if actual >= anterior:
+        return actual - anterior
+    else:
+        return anterior - actual
+
+
+cantidad = int(input("Cantidad de lecturas: "))
+while cantidad < 1 or cantidad > 24:
+    print("Cantidad inválida: debe estar entre 1 y 24")
+    cantidad = int(input("Cantidad de lecturas: "))
+
+temperatura = int(input("Lectura 1: "))
+maxima = temperatura
+minima = temperatura
+anterior = temperatura
+bruscos = 0
+mayor_cambio = 0
+
+for numero in range(2, cantidad + 1):
+    temperatura = int(input(f"Lectura {numero}: "))
+    cambio = magnitud(anterior, temperatura)
+    if cambio >= 5:
+        bruscos += 1
+        if temperatura > anterior:
+            print(f"Lectura {numero}: subida brusca de {cambio} grados")
+        else:
+            print(f"Lectura {numero}: bajada brusca de {cambio} grados")
+    if cambio > mayor_cambio:
+        mayor_cambio = cambio
+    if temperatura > maxima:
+        maxima = temperatura
+    if temperatura < minima:
+        minima = temperatura
+    anterior = temperatura
+
+print(f"Temperatura máxima: {maxima}")
+print(f"Temperatura mínima: {minima}")
+print(f"Amplitud térmica: {maxima - minima}")
+print(f"Cambios bruscos: {bruscos}")
+print(f"Cambio más grande: {mayor_cambio}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir magnitud con sus dos parámetros, de modo que retorne la diferencia siempre positiva en vez de mostrarla." },
+    { componente = "ciclos", descripcion = "Pedir la cantidad de lecturas y volver a pedirla mientras no esté entre 1 y 24." },
+    { componente = "variables", descripcion = "Tomar la primera lectura como máxima, mínima y anterior, y dejar en cero los cambios bruscos y el cambio más grande." },
+    { componente = "ciclos", descripcion = "Pedir las lecturas restantes con un for que las numere desde la 2 hasta la última." },
+    { componente = "funciones", descripcion = "Con cada lectura, llamar a magnitud con la anterior y la actual y usar lo que retorna." },
+    { componente = "condicionales", descripcion = "Si el cambio es de 5 o más, contarlo y mostrar si fue subida o bajada." },
+    { componente = "condicionales", descripcion = "Actualizar el cambio más grande, la máxima y la mínima con cada lectura." },
+    { componente = "variables", descripcion = "Guardar la lectura actual como la anterior antes de pasar a la siguiente." },
+    { componente = "variables", descripcion = "Calcular la amplitud térmica y mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Retornar la resta sin dejarla positiva, de modo que las bajadas nunca son bruscas."
+correcto = "    if actual >= anterior:\n        return actual - anterior\n    else:\n        return anterior - actual"
+errado = "    return actual - anterior"
+
+[[errores]]
+paso = 2
+descripcion = "Unir con and las dos condiciones de la cantidad, de modo que ninguna se rechaza."
+correcto = 'while cantidad < 1 or cantidad > 24:'
+errado = 'while cantidad < 1 and cantidad > 24:'
+
+[[errores]]
+paso = 3
+descripcion = "Partir la temperatura máxima en 0, de modo que falla si todas las lecturas son negativas."
+correcto = "\nmaxima = temperatura"
+errado = "\nmaxima = 0"
+
+[[errores]]
+paso = 3
+descripcion = "Partir la temperatura mínima en 0, de modo que falla si todas las lecturas son positivas."
+correcto = "\nminima = temperatura"
+errado = "\nminima = 0"
+
+[[errores]]
+paso = 4
+descripcion = "Pedir una lectura de menos."
+correcto = 'range(2, cantidad + 1)'
+errado = 'range(2, cantidad)'
+
+[[errores]]
+paso = 6
+descripcion = "Dejar fuera de los cambios bruscos el cambio de exactamente 5 grados."
+correcto = 'if cambio >= 5:'
+errado = 'if cambio > 5:'
+
+[[errores]]
+paso = 6
+descripcion = "Confundir la dirección del cambio y llamar subida a una bajada."
+correcto = 'if temperatura > anterior:'
+errado = 'if temperatura < anterior:'
+
+[[errores]]
+paso = 8
+descripcion = "Olvidar actualizar la lectura anterior, de modo que todo se compara con la primera."
+correcto = "    anterior = temperatura\n"
+errado = ""
+
+[[casos]]
+entradas = [5, 12, 14, 13, 15, 16]
+salida = '''
+Temperatura máxima: 16
+Temperatura mínima: 12
+Amplitud térmica: 4
+Cambios bruscos: 0
+Cambio más grande: 2
+'''
+
+[[casos]]
+entradas = [5, 10, 3, 8, 15, 14]
+salida = '''
+Lectura 2: bajada brusca de 7 grados
+Lectura 3: subida brusca de 5 grados
+Lectura 4: subida brusca de 7 grados
+Temperatura máxima: 15
+Temperatura mínima: 3
+Amplitud térmica: 12
+Cambios bruscos: 3
+Cambio más grande: 7
+'''
+
+[[casos]]
+entradas = [3, 20, 15, 19]
+salida = '''
+Lectura 2: bajada brusca de 5 grados
+Temperatura máxima: 20
+Temperatura mínima: 15
+Amplitud térmica: 5
+Cambios bruscos: 1
+Cambio más grande: 5
+'''
+
+[[casos]]
+entradas = [1, 7]
+salida = '''
+Temperatura máxima: 7
+Temperatura mínima: 7
+Amplitud térmica: 0
+Cambios bruscos: 0
+Cambio más grande: 0
+'''
+
+[[casos]]
+entradas = [3, -2, -9, -4]
+salida = '''
+Lectura 2: bajada brusca de 7 grados
+Lectura 3: subida brusca de 5 grados
+Temperatura máxima: -2
+Temperatura mínima: -9
+Amplitud térmica: 7
+Cambios bruscos: 2
+Cambio más grande: 7
+'''
+
+[[casos]]
+entradas = [0, 25, 3, 10, 14, 9]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 24
+Cantidad inválida: debe estar entre 1 y 24
+Lectura 3: bajada brusca de 5 grados
+Temperatura máxima: 14
+Temperatura mínima: 9
+Amplitud térmica: 5
+Cambios bruscos: 1
+Cambio más grande: 5
+'''
+
+[[casos]]
+entradas = [4, 0, 6, 2, -4]
+salida = '''
+Lectura 2: subida brusca de 6 grados
+Lectura 4: bajada brusca de 6 grados
+Temperatura máxima: 6
+Temperatura mínima: -4
+Amplitud térmica: 10
+Cambios bruscos: 2
+Cambio más grande: 6
+'''

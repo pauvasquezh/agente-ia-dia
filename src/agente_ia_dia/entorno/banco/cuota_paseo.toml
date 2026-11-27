@@ -1,0 +1,222 @@
+id = "cuota_paseo"
+titulo = "La cuota del paseo de curso"
+enunciado = '''
+Cada estudiante paga la cuota del paseo de curso, de $15000, en uno o más abonos. Quien lleva la tesorería quiere saber cómo va cada estudiante y cuánto falta por recaudar. Escribe un programa que pida la cantidad de estudiantes, insistiendo hasta recibir una válida, y luego, para cada estudiante, su nombre y sus abonos, de a uno, hasta que se ingrese 0. El programa no sabe de antemano cuántos abonos tendrá cada estudiante.
+
+El programa debe definir y usar dos funciones:
+- total_abonado(nombre): pide los abonos de ese estudiante hasta que se ingrese 0 y retorna la suma de los abonos válidos.
+- estado(pagado, cuota): retorna el texto que describe cómo va el estudiante. No muestra nada en pantalla.
+
+Reglas:
+- Cantidad válida: un entero entre 1 y 45, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 45" y vuelve a pedirla.
+- Nombre: se ingresa como texto y se usa sin los espacios que pueda tener al principio o al final.
+- Abono válido: un entero mayor que 0. Si el abono es negativo, el programa muestra "Abono inválido", no lo suma y sigue pidiendo abonos. El 0 solo marca el final y no es un abono.
+- Estado: si pagó menos que la cuota, el texto es "debe $" seguido de lo que le falta, por ejemplo "debe $7000"; si pagó exactamente la cuota, es "al día"; si pagó más, es "sobran $" seguido de lo que pagó de más, por ejemplo "sobran $2000".
+- Por cada estudiante el programa muestra su nombre, lo pagado y su estado, por ejemplo "Sofía: $8000, debe $7000".
+- Al día: quien pagó la cuota completa o más.
+- Falta por recaudar: la suma de lo que les falta a quienes pagaron menos que la cuota.
+
+Después de las líneas de cada estudiante, el programa muestra exactamente estas cuatro líneas:
+
+Al día: 2
+Deudores: 1
+Total recaudado: $40000
+Falta por recaudar: $7000
+'''
+solucion = '''
+def total_abonado(nombre):
+    pagado = 0
+    abono = int(input(f"Abono de {nombre} (0 para terminar): "))
+    while abono != 0:
+        if abono < 0:
+            print("Abono inválido")
+        else:
+            pagado += abono
+        abono = int(input(f"Abono de {nombre} (0 para terminar): "))
+    return pagado
+
+
+def estado(pagado, cuota):
+    if pagado < cuota:
+        return f"debe ${cuota - pagado}"
+    elif pagado == cuota:
+        return "al día"
+    else:
+        return f"sobran ${pagado - cuota}"
+
+
+cuota = 15000
+estudiantes = int(input("Cantidad de estudiantes: "))
+while estudiantes < 1 or estudiantes > 45:
+    print("Cantidad inválida: debe estar entre 1 y 45")
+    estudiantes = int(input("Cantidad de estudiantes: "))
+
+al_dia = 0
+deudores = 0
+recaudado = 0
+falta = 0
+
+for numero in range(estudiantes):
+    nombre = input("Nombre: ").strip()
+    pagado = total_abonado(nombre)
+    print(f"{nombre}: ${pagado}, {estado(pagado, cuota)}")
+    recaudado += pagado
+    if pagado >= cuota:
+        al_dia += 1
+    else:
+        deudores += 1
+        falta += cuota - pagado
+
+print(f"Al día: {al_dia}")
+print(f"Deudores: {deudores}")
+print(f"Total recaudado: ${recaudado}")
+print(f"Falta por recaudar: ${falta}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir total_abonado con su parámetro, de modo que retorne la suma recién cuando se ingresa 0." },
+    { componente = "ciclos", descripcion = "Dentro de total_abonado, seguir pidiendo abonos mientras no se ingrese 0." },
+    { componente = "condicionales", descripcion = "Dentro de total_abonado, avisar y no sumar los abonos negativos." },
+    { componente = "funciones", descripcion = "Definir estado con sus dos parámetros, de modo que retorne el texto en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de estado, separar a quien debe, a quien está al día y a quien le sobra." },
+    { componente = "ciclos", descripcion = "Pedir la cantidad de estudiantes y volver a pedirla mientras no esté entre 1 y 45." },
+    { componente = "funciones", descripcion = "Con cada estudiante, llamar a total_abonado y a estado con los argumentos en orden y usar lo que retornan." },
+    { componente = "condicionales", descripcion = "Contar al estudiante como al día o deudor y sumar lo que le falta solo si debe." },
+    { componente = "variables", descripcion = "Limpiar el nombre de espacios, sumar lo recaudado y mostrar las cuatro líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Poner el return dentro del ciclo, de modo que la función termina después del primer abono."
+correcto = "        abono = int(input(f\"Abono de {nombre} (0 para terminar): \"))\n    return pagado"
+errado = "        abono = int(input(f\"Abono de {nombre} (0 para terminar): \"))\n        return pagado"
+
+[[errores]]
+paso = 3
+descripcion = "Sumar también los abonos negativos, después de avisar que son inválidos."
+correcto = "        else:\n            pagado += abono"
+errado = "        pagado += abono"
+
+[[errores]]
+paso = 4
+descripcion = "Mostrar «al día» dentro de estado en vez de retornarlo."
+correcto = 'return "al día"'
+errado = 'print("al día")'
+
+[[errores]]
+paso = 5
+descripcion = "Dejar como deudor, con «debe $0», a quien pagó exactamente la cuota."
+correcto = 'if pagado < cuota:'
+errado = 'if pagado <= cuota:'
+
+[[errores]]
+paso = 6
+descripcion = "Unir con and las dos condiciones de la cantidad de estudiantes, de modo que ninguna se rechaza."
+correcto = 'while estudiantes < 1 or estudiantes > 45:'
+errado = 'while estudiantes < 1 and estudiantes > 45:'
+
+[[errores]]
+paso = 7
+descripcion = "Llamar a estado con los argumentos en el orden contrario."
+correcto = 'estado(pagado, cuota)}'
+errado = 'estado(cuota, pagado)}'
+
+[[errores]]
+paso = 8
+descripcion = "Contar como deudor a quien pagó exactamente la cuota."
+correcto = 'if pagado >= cuota:'
+errado = 'if pagado > cuota:'
+
+[[errores]]
+paso = 8
+descripcion = "Sumar a lo que falta también a quienes pagaron de más, lo que resta en vez de sumar."
+correcto = "        deudores += 1\n        falta += cuota - pagado"
+errado = "        deudores += 1\n    falta += cuota - pagado"
+
+[[errores]]
+paso = 9
+descripcion = "Usar el nombre tal como se ingresó, sin quitarle los espacios."
+correcto = 'nombre = input("Nombre: ").strip()'
+errado = 'nombre = input("Nombre: ")'
+
+[[casos]]
+entradas = [3, "Sofía", 5000, 3000, 0, "Tomás", 15000, 0, "Ana", 10000, 7000, 0]
+salida = '''
+Sofía: $8000, debe $7000
+Tomás: $15000, al día
+Ana: $17000, sobran $2000
+Al día: 2
+Deudores: 1
+Total recaudado: $40000
+Falta por recaudar: $7000
+'''
+
+[[casos]]
+entradas = [0, 46, 1, "  Benja ", 15000, 0]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 45
+Cantidad inválida: debe estar entre 1 y 45
+Benja: $15000, al día
+Al día: 1
+Deudores: 0
+Total recaudado: $15000
+Falta por recaudar: $0
+'''
+
+[[casos]]
+entradas = [2, "Rocío", 4000, -2000, 6000, 0, "Diego", 0]
+salida = '''
+Abono inválido
+Rocío: $10000, debe $5000
+Diego: $0, debe $15000
+Al día: 0
+Deudores: 2
+Total recaudado: $10000
+Falta por recaudar: $20000
+'''
+
+[[casos]]
+entradas = [2, "Martina", 20000, 0, "Lucas", 2000, 2000, 2000, 2000, 2000, 2000, 2000, 1000, 0]
+salida = '''
+Martina: $20000, sobran $5000
+Lucas: $15000, al día
+Al día: 2
+Deudores: 0
+Total recaudado: $35000
+Falta por recaudar: $0
+'''
+
+[[casos]]
+entradas = [3, "Pía", 7500, 7500, 0, "José", -500, 0, "Ignacio ", 16000, 0]
+salida = '''
+Pía: $15000, al día
+Abono inválido
+José: $0, debe $15000
+Ignacio: $16000, sobran $1000
+Al día: 2
+Deudores: 1
+Total recaudado: $31000
+Falta por recaudar: $15000
+'''
+
+[[casos]]
+entradas = [1, "Valentina", 14999, 0]
+salida = '''
+Valentina: $14999, debe $1
+Al día: 0
+Deudores: 1
+Total recaudado: $14999
+Falta por recaudar: $1
+'''
+
+[[casos]]
+entradas = [4, "Amanda", 15000, 0, "Bruno", 9000, 0, "Carla", 30000, 0, "Dante", 1000, 1000, 0]
+salida = '''
+Amanda: $15000, al día
+Bruno: $9000, debe $6000
+Carla: $30000, sobran $15000
+Dante: $2000, debe $13000
+Al día: 2
+Deudores: 2
+Total recaudado: $56000
+Falta por recaudar: $19000
+'''

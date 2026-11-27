@@ -1,0 +1,192 @@
+id = "encuesta_patio"
+titulo = "La encuesta del patio"
+enunciado = '''
+El centro de estudiantes preguntó "¿Qué le falta al patio?" y transcribió las respuestas palabra por palabra. Quiere saber cuántas veces aparece una palabra que le interesa, cuántas palabras son vacías (como "el" o "que") y cuál es la palabra útil más larga. Escribe un programa que pida primero la palabra a buscar y luego las palabras de las respuestas, de a una, hasta que se ingrese "fin". El programa no sabe de antemano cuántas palabras habrá.
+
+El programa debe definir y usar dos funciones:
+- limpiar(palabra): retorna la palabra sin espacios al principio ni al final y en minúscula. No muestra nada en pantalla.
+- es_vacia(palabra): retorna True si la palabra es una palabra vacía y False si no. No muestra nada en pantalla.
+
+Reglas:
+- Toda palabra que se ingresa, incluida la palabra a buscar, se limpia antes de usarla. Así, "  Bancas" y "bancas" son la misma palabra, y " FIN" también termina el programa.
+- Palabras vacías: exactamente "el", "la", "de", "que" e "y" (ya limpias).
+- "fin" no cuenta como palabra.
+- Palabras útiles: las que no son vacías.
+- Veces de la palabra buscada: cuántas de las palabras ingresadas son iguales a la palabra buscada.
+- Más larga: la palabra útil con más letras; si hay empate, la primera de ellas. Si no hay palabras útiles, se muestra "ninguna".
+
+Al terminar, el programa muestra exactamente estas cinco líneas, con la palabra buscada ya limpia entre las comillas:
+
+Palabras: 9
+Vacías: 3
+Útiles: 6
+Veces de "bancas": 2
+Más larga: arreglen
+'''
+solucion = '''
+def limpiar(palabra):
+    return palabra.strip().lower()
+
+
+def es_vacia(palabra):
+    if palabra == "el" or palabra == "la" or palabra == "de" or palabra == "que" or palabra == "y":
+        return True
+    else:
+        return False
+
+
+buscada = limpiar(input("Palabra a buscar: "))
+
+palabras = 0
+vacias = 0
+veces = 0
+mas_larga = ""
+
+palabra = limpiar(input("Palabra (fin para terminar): "))
+while palabra != "fin":
+    palabras += 1
+    if palabra == buscada:
+        veces += 1
+    if es_vacia(palabra):
+        vacias += 1
+    elif len(palabra) > len(mas_larga):
+        mas_larga = palabra
+    palabra = limpiar(input("Palabra (fin para terminar): "))
+
+if mas_larga == "":
+    mas_larga = "ninguna"
+
+print(f"Palabras: {palabras}")
+print(f"Vacías: {vacias}")
+print(f"Útiles: {palabras - vacias}")
+print(f'Veces de "{buscada}": {veces}')
+print(f"Más larga: {mas_larga}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir limpiar con su parámetro, de modo que retorne la palabra sin espacios y en minúscula." },
+    { componente = "funciones", descripcion = "Definir es_vacia con su parámetro, de modo que retorne True o False." },
+    { componente = "condicionales", descripcion = "Dentro de es_vacia, comparar la palabra con cada una de las cinco palabras vacías." },
+    { componente = "funciones", descripcion = "Limpiar la palabra buscada llamando a limpiar y guardando lo que retorna." },
+    { componente = "ciclos", descripcion = "Pedir palabras con un while hasta que, ya limpia, la palabra sea \"fin\", limpiando también las que se piden dentro del ciclo." },
+    { componente = "condicionales", descripcion = "Contar la palabra buscada y, usando es_vacia, separar las vacías de las útiles." },
+    { componente = "condicionales", descripcion = "Recordar la palabra útil más larga, quedándose con la primera si hay empate, o \"ninguna\" si no hubo." },
+    { componente = "variables", descripcion = "Contar las palabras y mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Pasar la palabra a minúscula sin quitarle los espacios."
+correcto = 'return palabra.strip().lower()'
+errado = 'return palabra.lower()'
+
+[[errores]]
+paso = 2
+descripcion = "Mostrar True dentro de es_vacia en vez de retornarlo."
+correcto = 'return True'
+errado = 'print(True)'
+
+[[errores]]
+paso = 3
+descripcion = "Unir con and las comparaciones, de modo que ninguna palabra es vacía."
+correcto = 'palabra == "el" or palabra == "la" or palabra == "de" or palabra == "que" or palabra == "y"'
+errado = 'palabra == "el" and palabra == "la" and palabra == "de" and palabra == "que" and palabra == "y"'
+
+[[errores]]
+paso = 4
+descripcion = "Llamar a limpiar con la palabra buscada sin guardar lo que retorna."
+correcto = 'buscada = limpiar(input("Palabra a buscar: "))'
+errado = "buscada = input(\"Palabra a buscar: \")\nlimpiar(buscada)"
+
+[[errores]]
+paso = 5
+descripcion = "No limpiar las palabras que se piden dentro del ciclo."
+correcto = '    palabra = limpiar(input("Palabra (fin para terminar): "))'
+errado = '    palabra = input("Palabra (fin para terminar): ")'
+
+[[errores]]
+paso = 6
+descripcion = "Considerar la más larga entre todas las palabras, incluidas las vacías."
+correcto = 'elif len(palabra) > len(mas_larga):'
+errado = 'if len(palabra) > len(mas_larga):'
+
+[[errores]]
+paso = 7
+descripcion = "Comparar con >= el largo, de modo que con empate queda la última palabra."
+correcto = 'len(palabra) > len(mas_larga)'
+errado = 'len(palabra) >= len(mas_larga)'
+
+[[errores]]
+paso = 8
+descripcion = "Mostrar como útiles todas las palabras, sin restar las vacías."
+correcto = '{palabras - vacias}'
+errado = '{palabras}'
+
+[[casos]]
+entradas = ["bancas", "Faltan", "bancas", "y", "que", "arreglen", "el", "patio", "más", "bancas", "fin"]
+salida = '''
+Palabras: 9
+Vacías: 3
+Útiles: 6
+Veces de "bancas": 2
+Más larga: arreglen
+'''
+
+[[casos]]
+entradas = ["  Sombra ", "SOMBRA", "de", "la", "sombra ", "y", "árboles", "FIN"]
+salida = '''
+Palabras: 6
+Vacías: 3
+Útiles: 3
+Veces de "sombra": 2
+Más larga: árboles
+'''
+
+[[casos]]
+entradas = ["mesas", "el", "la", "que", " fin"]
+salida = '''
+Palabras: 3
+Vacías: 3
+Útiles: 0
+Veces de "mesas": 0
+Más larga: ninguna
+'''
+
+[[casos]]
+entradas = ["luz", "fin"]
+salida = '''
+Palabras: 0
+Vacías: 0
+Útiles: 0
+Veces de "luz": 0
+Más larga: ninguna
+'''
+
+[[casos]]
+entradas = ["que", "Que", "falte", "menos", "basura", "que", "nunca", "Fin "]
+salida = '''
+Palabras: 6
+Vacías: 2
+Útiles: 4
+Veces de "que": 2
+Más larga: basura
+'''
+
+[[casos]]
+entradas = ["pasto", "mesas", "pasto", "sol", "Pasto", "fin"]
+salida = '''
+Palabras: 4
+Vacías: 0
+Útiles: 4
+Veces de "pasto": 2
+Más larga: mesas
+'''
+
+[[casos]]
+entradas = ["agua", "  Agua", "la", "  de  ", "de", "y", "el", "fin"]
+salida = '''
+Palabras: 6
+Vacías: 5
+Útiles: 1
+Veces de "agua": 1
+Más larga: agua
+'''

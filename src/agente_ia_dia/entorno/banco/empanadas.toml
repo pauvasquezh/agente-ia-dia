@@ -1,0 +1,205 @@
+id = "empanadas"
+titulo = "La fila de las empanadas"
+reservado = true
+enunciado = '''
+Es 18 de septiembre y el puesto de empanadas más famoso de la fonda tiene un problema: la fila. La cocina solo alcanza a atender a 3 personas por minuto y, cuando la fila se pone muy larga, la gente se aburre y se va. Escribe un programa que pida la cantidad de minutos de la jornada, insistiendo hasta recibir una válida, y luego, minuto a minuto, cuántas personas llegan al puesto. El programa simula la jornada y entrega un informe al cierre.
+
+Reglas:
+- Cantidad válida: un entero entre 1 y 300, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 300" y vuelve a pedirla.
+- Llegadas: un entero de 0 o más por minuto. No se valida.
+- La fila comienza vacía y en cada minuto ocurren tres cosas, siempre en este orden:
+  1. Llegadas: las personas que llegan se suman a la fila.
+  2. Atención: se atiende a un máximo de 3 personas, que salen de la fila. Si hay menos de 3, se atiende a todas.
+  3. Paciencia: si después de atender la fila supera las 10 personas, el exceso se retira sin comprar y la fila queda en 10.
+- Minutos con pérdidas: los minutos en que al menos una persona se retiró sin comprar.
+- Fila más larga: se mide justo después de las llegadas de cada minuto, antes de atender.
+
+Al terminar, el programa muestra exactamente estas seis líneas:
+
+Personas que llegaron: 6
+Personas atendidas: 6
+Se retiraron sin comprar: 0
+Minutos con pérdidas: 0
+Fila más larga: 3
+Quedaron en la fila: 0
+'''
+solucion = '''
+minutos = int(input("Minutos de la jornada: "))
+while minutos < 1 or minutos > 300:
+    print("Cantidad inválida: debe estar entre 1 y 300")
+    minutos = int(input("Minutos de la jornada: "))
+
+fila = 0
+llegaron = 0
+atendidos = 0
+retirados = 0
+minutos_perdida = 0
+fila_mas_larga = 0
+
+for minuto in range(1, minutos + 1):
+    llegadas = int(input(f"Llegadas en el minuto {minuto}: "))
+    fila += llegadas
+    llegaron += llegadas
+    if fila > fila_mas_larga:
+        fila_mas_larga = fila
+    if fila >= 3:
+        atendidos += 3
+        fila -= 3
+    else:
+        atendidos += fila
+        fila = 0
+    if fila > 10:
+        retirados += fila - 10
+        minutos_perdida += 1
+        fila = 10
+
+print(f"Personas que llegaron: {llegaron}")
+print(f"Personas atendidas: {atendidos}")
+print(f"Se retiraron sin comprar: {retirados}")
+print(f"Minutos con pérdidas: {minutos_perdida}")
+print(f"Fila más larga: {fila_mas_larga}")
+print(f"Quedaron en la fila: {fila}")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la cantidad de minutos y volver a pedirla mientras no esté entre 1 y 300." },
+    { componente = "variables", descripcion = "Dejar en cero la fila, los totales de llegadas, atendidos y retirados, y la fila más larga." },
+    { componente = "ciclos", descripcion = "Simular cada minuto de la jornada con un for, pidiendo las llegadas de ese minuto." },
+    { componente = "variables", descripcion = "Sumar las llegadas a la fila y al total de personas que llegaron." },
+    { componente = "condicionales", descripcion = "Actualizar la fila más larga justo después de las llegadas, antes de atender." },
+    { componente = "condicionales", descripcion = "Atender a 3 personas si hay al menos 3, y si no, a todas las que haya." },
+    { componente = "condicionales", descripcion = "Después de atender, si la fila supera 10, contar el exceso como retirados, contar el minuto con pérdidas y dejar la fila en 10." },
+    { componente = "variables", descripcion = "Mostrar las seis líneas del informe, con la fila que quedó al cierre." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Unir con and las dos condiciones de la cantidad, de modo que ninguna se rechaza."
+correcto = 'while minutos < 1 or minutos > 300:'
+errado = 'while minutos < 1 and minutos > 300:'
+
+[[errores]]
+paso = 3
+descripcion = "Simular un minuto de menos."
+correcto = 'range(1, minutos + 1)'
+errado = 'range(1, minutos)'
+
+[[errores]]
+paso = 4
+descripcion = "Reemplazar el total de llegadas en vez de acumularlo."
+correcto = 'llegaron += llegadas'
+errado = 'llegaron = llegadas'
+
+[[errores]]
+paso = 5
+descripcion = "Medir la fila más larga después de atender."
+correcto = "    if fila > fila_mas_larga:\n        fila_mas_larga = fila\n    if fila >= 3:\n        atendidos += 3\n        fila -= 3\n    else:\n        atendidos += fila\n        fila = 0\n"
+errado = "    if fila >= 3:\n        atendidos += 3\n        fila -= 3\n    else:\n        atendidos += fila\n        fila = 0\n    if fila > fila_mas_larga:\n        fila_mas_larga = fila\n"
+
+[[errores]]
+paso = 6
+descripcion = "Atender siempre a 3 personas, aunque en la fila haya menos."
+correcto = 'if fila >= 3:'
+errado = 'if fila >= 0:'
+
+[[errores]]
+paso = 7
+descripcion = "Aplicar la paciencia antes de atender, en vez de después."
+correcto = "    if fila >= 3:\n        atendidos += 3\n        fila -= 3\n    else:\n        atendidos += fila\n        fila = 0\n    if fila > 10:\n        retirados += fila - 10\n        minutos_perdida += 1\n        fila = 10\n"
+errado = "    if fila > 10:\n        retirados += fila - 10\n        minutos_perdida += 1\n        fila = 10\n    if fila >= 3:\n        atendidos += 3\n        fila -= 3\n    else:\n        atendidos += fila\n        fila = 0\n"
+
+[[errores]]
+paso = 7
+descripcion = "Retirar a toda la fila en vez de solo el exceso sobre 10."
+correcto = "        retirados += fila - 10\n        minutos_perdida += 1\n        fila = 10"
+errado = "        retirados += fila\n        minutos_perdida += 1\n        fila = 0"
+
+[[errores]]
+paso = 7
+descripcion = "Contar a los que se retiran pero dejarlos en la fila."
+correcto = "        fila = 10\n"
+errado = ""
+
+[[errores]]
+paso = 7
+descripcion = "Aplicar la paciencia también cuando la fila queda justo en 10, contando ese minuto como minuto con pérdidas."
+correcto = 'if fila > 10:'
+errado = 'if fila >= 10:'
+
+[[casos]]
+entradas = [3, 2, 3, 1]
+salida = '''
+Personas que llegaron: 6
+Personas atendidas: 6
+Se retiraron sin comprar: 0
+Minutos con pérdidas: 0
+Fila más larga: 3
+Quedaron en la fila: 0
+'''
+
+[[casos]]
+entradas = [4, 5, 6, 0, 2]
+salida = '''
+Personas que llegaron: 13
+Personas atendidas: 12
+Se retiraron sin comprar: 0
+Minutos con pérdidas: 0
+Fila más larga: 8
+Quedaron en la fila: 1
+'''
+
+[[casos]]
+entradas = [2, 13, 2]
+salida = '''
+Personas que llegaron: 15
+Personas atendidas: 6
+Se retiraron sin comprar: 0
+Minutos con pérdidas: 0
+Fila más larga: 13
+Quedaron en la fila: 9
+'''
+
+[[casos]]
+entradas = [1, 0]
+salida = '''
+Personas que llegaron: 0
+Personas atendidas: 0
+Se retiraron sin comprar: 0
+Minutos con pérdidas: 0
+Fila más larga: 0
+Quedaron en la fila: 0
+'''
+
+[[casos]]
+entradas = [4, 4, 14, 1, 0]
+salida = '''
+Personas que llegaron: 19
+Personas atendidas: 12
+Se retiraron sin comprar: 2
+Minutos con pérdidas: 1
+Fila más larga: 15
+Quedaron en la fila: 5
+'''
+
+[[casos]]
+entradas = [0, 301, 2, 20, 1]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 300
+Cantidad inválida: debe estar entre 1 y 300
+Personas que llegaron: 21
+Personas atendidas: 6
+Se retiraron sin comprar: 7
+Minutos con pérdidas: 1
+Fila más larga: 20
+Quedaron en la fila: 8
+'''
+
+[[casos]]
+entradas = [3, 16, 0, 0]
+salida = '''
+Personas que llegaron: 16
+Personas atendidas: 9
+Se retiraron sin comprar: 3
+Minutos con pérdidas: 1
+Fila más larga: 16
+Quedaron en la fila: 4
+'''

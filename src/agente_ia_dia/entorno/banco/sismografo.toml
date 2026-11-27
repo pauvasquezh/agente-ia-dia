@@ -1,0 +1,169 @@
+id = "sismografo"
+titulo = "El sismógrafo del liceo"
+enunciado = '''
+Un liceo de la costa instaló un sismógrafo educativo que registra la magnitud de cada movimiento detectado durante el día. El profesor de física quiere que sus estudiantes analicen los registros sin revisarlos a mano. Escribe un programa que pida, de a una y en orden, la magnitud de cada movimiento (un número con un decimal, por ejemplo 4.5), hasta que se ingrese -1. El programa no sabe de antemano cuántas lecturas habrá.
+
+Reglas:
+- Fin del día: el valor -1 indica que no hay más lecturas. No es una magnitud y no se procesa. Las demás lecturas son siempre 0.0 o más.
+- Movimiento perceptible: magnitud igual o superior a 4.0.
+- Réplica: una lectura de magnitud igual o superior a 3.0 que llega inmediatamente después de un movimiento perceptible y es menor que él. Cada lectura se compara solo con la inmediatamente anterior; la primera lectura del día no tiene anterior, así que nunca es réplica.
+- Réplica perceptible: una réplica también puede ser perceptible; en ese caso cuenta en ambos totales.
+- Movimiento máximo: la magnitud más alta del día y el número de lectura (1, 2, 3...) en que ocurrió. Si se repite, se informa la primera.
+- Sin lecturas: si no se registró ninguna lectura, el programa muestra solo "Sin lecturas".
+
+Por ejemplo, con las magnitudes 2.1, 4.5, 3.2 y 1.8, al terminar el programa muestra exactamente estas cuatro líneas, con la magnitud máxima con un decimal:
+
+Total de lecturas: 4
+Perceptibles: 1
+Réplicas: 1
+Magnitud máxima: 4.5 (lectura 2)
+'''
+solucion = '''
+lecturas = 0
+perceptibles = 0
+replicas = 0
+maxima = 0
+lectura_maxima = 0
+anterior = 0
+
+magnitud = float(input("Magnitud (-1 para terminar): "))
+while magnitud != -1:
+    lecturas += 1
+    if magnitud >= 4.0:
+        perceptibles += 1
+    if anterior >= 4.0 and magnitud >= 3.0 and magnitud < anterior:
+        replicas += 1
+    if lecturas == 1 or magnitud > maxima:
+        maxima = magnitud
+        lectura_maxima = lecturas
+    anterior = magnitud
+    magnitud = float(input("Magnitud (-1 para terminar): "))
+
+if lecturas == 0:
+    print("Sin lecturas")
+else:
+    print(f"Total de lecturas: {lecturas}")
+    print(f"Perceptibles: {perceptibles}")
+    print(f"Réplicas: {replicas}")
+    print(f"Magnitud máxima: {maxima:.1f} (lectura {lectura_maxima})")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero los contadores, el máximo y su número de lectura, y una lectura anterior que no sea perceptible." },
+    { componente = "ciclos", descripcion = "Leer magnitudes hasta que llegue -1, leyendo una antes del ciclo y otra al final de cada vuelta, sin procesar el -1." },
+    { componente = "condicionales", descripcion = "Contar como perceptible la lectura de 4.0 o más." },
+    { componente = "condicionales", descripcion = "Con un if aparte, contar como réplica la lectura de 3.0 o más que es menor que la anterior cuando la anterior fue perceptible." },
+    { componente = "condicionales", descripcion = "Actualizar la magnitud máxima y su número de lectura, quedándose con la primera si se repite." },
+    { componente = "variables", descripcion = "Al final de cada vuelta, guardar la lectura actual como la anterior de la siguiente." },
+    { componente = "condicionales", descripcion = "Si no hubo lecturas, mostrar solo \"Sin lecturas\"; si no, las cuatro líneas con la máxima en un decimal." },
+]
+
+[[errores]]
+paso = 3
+descripcion = "Dejar fuera de los perceptibles la magnitud de exactamente 4.0."
+correcto = 'if magnitud >= 4.0:'
+errado = 'if magnitud > 4.0:'
+
+[[errores]]
+paso = 4
+descripcion = "Revisar la réplica con elif, de modo que una réplica perceptible no se cuenta como réplica."
+correcto = '    if anterior >= 4.0 and'
+errado = '    elif anterior >= 4.0 and'
+
+[[errores]]
+paso = 4
+descripcion = "Olvidar que la réplica debe ser menor que el movimiento anterior."
+correcto = ' and magnitud < anterior:'
+errado = ':'
+
+[[errores]]
+paso = 4
+descripcion = "Dejar fuera de las réplicas la magnitud de exactamente 3.0."
+correcto = 'magnitud >= 3.0'
+errado = 'magnitud > 3.0'
+
+[[errores]]
+paso = 4
+descripcion = "Comparar con la magnitud máxima del día en vez de con la lectura inmediatamente anterior."
+correcto = 'if anterior >= 4.0 and magnitud >= 3.0 and magnitud < anterior:'
+errado = 'if maxima >= 4.0 and magnitud >= 3.0 and magnitud < maxima:'
+
+[[errores]]
+paso = 5
+descripcion = "Comparar con >= el máximo, de modo que si se repite queda la última lectura."
+correcto = 'magnitud > maxima:'
+errado = 'magnitud >= maxima:'
+
+[[errores]]
+paso = 6
+descripcion = "Olvidar guardar la lectura actual como anterior, de modo que nunca se detectan réplicas."
+correcto = "    anterior = magnitud\n"
+errado = ''
+
+[[casos]]
+entradas = ["2.1", "4.5", "3.2", "1.8", "-1"]
+salida = '''
+Total de lecturas: 4
+Perceptibles: 1
+Réplicas: 1
+Magnitud máxima: 4.5 (lectura 2)
+'''
+
+[[casos]]
+entradas = ["5.0", "4.2", "3.9", "2.0", "-1"]
+salida = '''
+Total de lecturas: 4
+Perceptibles: 2
+Réplicas: 2
+Magnitud máxima: 5.0 (lectura 1)
+'''
+
+[[casos]]
+entradas = ["3.5", "3.6", "4.0", "4.0", "-1"]
+salida = '''
+Total de lecturas: 4
+Perceptibles: 2
+Réplicas: 0
+Magnitud máxima: 4.0 (lectura 3)
+'''
+
+[[casos]]
+entradas = ["6.1", "-1"]
+salida = '''
+Total de lecturas: 1
+Perceptibles: 1
+Réplicas: 0
+Magnitud máxima: 6.1 (lectura 1)
+'''
+
+[[casos]]
+entradas = ["4.8", "2.9", "4.1", "3.0", "5.2", "-1"]
+salida = '''
+Total de lecturas: 5
+Perceptibles: 3
+Réplicas: 1
+Magnitud máxima: 5.2 (lectura 5)
+'''
+
+[[casos]]
+entradas = ["-1"]
+salida = '''
+Sin lecturas
+'''
+
+[[casos]]
+entradas = ["4.0", "3.0", "3.0", "0.5", "-1"]
+salida = '''
+Total de lecturas: 4
+Perceptibles: 1
+Réplicas: 1
+Magnitud máxima: 4.0 (lectura 1)
+'''
+
+[[casos]]
+entradas = ["7.2", "6.0", "6.5", "5.1", "3.4", "-1"]
+salida = '''
+Total de lecturas: 5
+Perceptibles: 4
+Réplicas: 3
+Magnitud máxima: 7.2 (lectura 1)
+'''

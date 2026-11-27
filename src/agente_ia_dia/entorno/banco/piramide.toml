@@ -1,0 +1,160 @@
+id = "piramide"
+titulo = "La pirámide de latas"
+enunciado = '''
+En un supermercado arman pirámides de latas para exhibirlas: la fila de arriba tiene 1 lata, la siguiente 2, la siguiente 3, y así, cada fila con una lata más que la anterior. Escribe un programa que pida la cantidad de latas disponibles, insistiendo hasta recibir una válida, y que calcule cuántas filas completas se pueden armar.
+
+Reglas:
+- Cantidad válida: un entero mayor o igual que 1. Si no lo es, el programa muestra "Cantidad inválida: ingresa un entero positivo" y vuelve a pedirla.
+- Las filas se arman en orden (1, 2, 3, ...) y una fila solo se cuenta si se completa con todas sus latas. Si las latas que quedan no alcanzan para la fila siguiente, no se arma.
+- Latas usadas: la suma de las latas de las filas completas.
+- Latas que sobran: las disponibles menos las usadas.
+- Faltan: cuántas latas faltarían para completar la fila siguiente a la última completa, contando las que sobran.
+
+Al terminar, el programa muestra exactamente estas cuatro líneas:
+
+Filas completas: 5
+Latas usadas: 15
+Latas que sobran: 5
+Faltan para la fila 6: 1
+'''
+solucion = '''
+latas = int(input("Cantidad de latas: "))
+while latas < 1:
+    print("Cantidad inválida: ingresa un entero positivo")
+    latas = int(input("Cantidad de latas: "))
+
+fila = 1
+usadas = 0
+while usadas + fila <= latas:
+    usadas += fila
+    fila += 1
+
+print(f"Filas completas: {fila - 1}")
+print(f"Latas usadas: {usadas}")
+print(f"Latas que sobran: {latas - usadas}")
+print(f"Faltan para la fila {fila}: {fila - (latas - usadas)}")
+'''
+pasos = [
+    { componente = "ciclos", descripcion = "Pedir la cantidad de latas y volver a pedirla mientras sea menor que 1." },
+    { componente = "variables", descripcion = "Partir con la fila 1 y con cero latas usadas." },
+    { componente = "ciclos", descripcion = "Repetir mientras las latas usadas más las de la fila actual no superen las disponibles." },
+    { componente = "variables", descripcion = "En cada vuelta, sumar las latas de la fila a las usadas y después pasar a la fila siguiente." },
+    { componente = "variables", descripcion = "Al salir del ciclo, informar como filas completas la fila anterior a la que no alcanzó." },
+    { componente = "variables", descripcion = "Calcular las latas que sobran y las que faltan para la fila siguiente, y mostrar las cuatro líneas." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Validar con < 0, dejando pasar el 0."
+correcto = "while latas < 1:"
+errado = "while latas < 0:"
+
+[[errores]]
+paso = 3
+descripcion = "Usar < en la condición del ciclo, de modo que una fila justa no se arma."
+correcto = "while usadas + fila <= latas:"
+errado = "while usadas + fila < latas:"
+
+[[errores]]
+paso = 3
+descripcion = "Repetir mientras las usadas sean menos que las disponibles, armando una fila incompleta."
+correcto = "while usadas + fila <= latas:"
+errado = "while usadas < latas:"
+
+[[errores]]
+paso = 4
+descripcion = "Pasar a la fila siguiente antes de sumar sus latas."
+correcto = "    usadas += fila\n    fila += 1"
+errado = "    fila += 1\n    usadas += fila"
+
+[[errores]]
+paso = 5
+descripcion = "Informar como filas completas el valor con que salió el ciclo, con una fila de más."
+correcto = "Filas completas: {fila - 1}"
+errado = "Filas completas: {fila}"
+
+[[errores]]
+paso = 6
+descripcion = "Calcular lo que falta con la fila ya completada en vez de la siguiente."
+correcto = "{fila - (latas - usadas)}"
+errado = "{fila - 1 - (latas - usadas)}"
+
+[[errores]]
+paso = 6
+descripcion = "Calcular las latas que sobran restando al revés."
+correcto = "Latas que sobran: {latas - usadas}"
+errado = "Latas que sobran: {usadas - latas}"
+
+[[casos]]
+entradas = ["20"]
+salida = '''
+Filas completas: 5
+Latas usadas: 15
+Latas que sobran: 5
+Faltan para la fila 6: 1
+'''
+
+[[casos]]
+entradas = ["10"]
+salida = '''
+Filas completas: 4
+Latas usadas: 10
+Latas que sobran: 0
+Faltan para la fila 5: 5
+'''
+
+[[casos]]
+entradas = ["1"]
+salida = '''
+Filas completas: 1
+Latas usadas: 1
+Latas que sobran: 0
+Faltan para la fila 2: 2
+'''
+
+[[casos]]
+entradas = ["0", "-3", "6"]
+salida = '''
+Cantidad inválida: ingresa un entero positivo
+Cantidad inválida: ingresa un entero positivo
+Filas completas: 3
+Latas usadas: 6
+Latas que sobran: 0
+Faltan para la fila 4: 4
+'''
+
+[[casos]]
+entradas = ["100"]
+salida = '''
+Filas completas: 13
+Latas usadas: 91
+Latas que sobran: 9
+Faltan para la fila 14: 5
+'''
+
+[[casos]]
+entradas = ["2"]
+salida = '''
+Filas completas: 1
+Latas usadas: 1
+Latas que sobran: 1
+Faltan para la fila 2: 1
+'''
+
+[[casos]]
+entradas = ["15"]
+salida = '''
+Filas completas: 5
+Latas usadas: 15
+Latas que sobran: 0
+Faltan para la fila 6: 6
+'''
+
+[[casos]]
+entradas = ["5050"]
+salida = '''
+Filas completas: 100
+Latas usadas: 5050
+Latas que sobran: 0
+Faltan para la fila 101: 101
+'''

@@ -1,0 +1,191 @@
+id = "cupon"
+titulo = "El cupón de la tienda en línea"
+reservado = true
+enunciado = '''
+Una tienda en línea calcula el total a pagar de un pedido. Escribe un programa que pida el total de productos (entero, en pesos), el código de cupón (texto, en mayúsculas) y si el envío es a región ("si" o "no"), y que calcule el descuento, el envío y el total a pagar.
+
+Reglas:
+- Envío base: $3990 dentro de la ciudad y $7990 a región (cuando se responde "si").
+- Cupón BIENVENIDA: 15% de descuento sobre el total de productos, calculado con división entera, solo si el total es $20000 o más. Si el total es menor, el programa muestra "Cupón no aplicable" y no hay descuento.
+- Cupón ENVIOGRATIS: el envío cuesta $0, solo si el total es $30000 o más. Si el total es menor, el envío se cobra a la mitad de su valor (división entera).
+- Cupón NINGUNO: sin descuento y envío completo.
+- Cualquier otro texto: el programa muestra "Cupón inválido" y lo trata igual que NINGUNO.
+- Compra grande: si el total de productos es $50000 o más, el envío es $0, sin importar el cupón y sin quitar el descuento que corresponda.
+- Total a pagar: total de productos menos el descuento más el envío.
+- Los mensajes "Cupón no aplicable" y "Cupón inválido" se muestran antes de las tres líneas finales.
+
+El programa muestra siempre exactamente estas tres líneas, en este orden:
+
+Descuento: $3750
+Envío: $3990
+Total a pagar: $25240
+'''
+solucion = '''
+total = int(input("Total de productos: "))
+cupon = input("Código de cupón: ")
+region = input("¿Envío a región? (si/no): ")
+
+if region == "si":
+    envio = 7990
+else:
+    envio = 3990
+
+descuento = 0
+
+if cupon == "BIENVENIDA":
+    if total >= 20000:
+        descuento = total * 15 // 100
+    else:
+        print("Cupón no aplicable")
+elif cupon == "ENVIOGRATIS":
+    if total >= 30000:
+        envio = 0
+    else:
+        envio = envio // 2
+elif cupon != "NINGUNO":
+    print("Cupón inválido")
+
+if total >= 50000:
+    envio = 0
+
+a_pagar = total - descuento + envio
+
+print(f"Descuento: ${descuento}")
+print(f"Envío: ${envio}")
+print(f"Total a pagar: ${a_pagar}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Pedir los tres datos, convirtiendo a entero solo el total de productos." },
+    { componente = "condicionales", descripcion = "Fijar el envío base según si el destino es región o no." },
+    { componente = "variables", descripcion = "Dejar el descuento en cero antes de revisar los cupones." },
+    { componente = "condicionales", descripcion = "Con BIENVENIDA, aplicar el 15% con división entera si el total es 20000 o más, y si no mostrar \"Cupón no aplicable\"." },
+    { componente = "condicionales", descripcion = "Con ENVIOGRATIS, dejar el envío en 0 si el total es 30000 o más, y si no cobrar la mitad con división entera." },
+    { componente = "condicionales", descripcion = "Mostrar \"Cupón inválido\" con cualquier texto que no sea uno de los tres cupones, sin afectar a NINGUNO." },
+    { componente = "condicionales", descripcion = "Revisar la compra grande en un if aparte, después de los cupones, para que valga con cualquier cupón." },
+    { componente = "variables", descripcion = "Calcular el total a pagar y mostrar las tres líneas." },
+]
+
+[[errores]]
+paso = 2
+descripcion = "Invertir el envío base, cobrando $7990 dentro de la ciudad."
+correcto = "if region == \"si\":"
+errado = "if region == \"no\":"
+
+[[errores]]
+paso = 4
+descripcion = "Dejar fuera del cupón BIENVENIDA el total de exactamente 20000."
+correcto = "if total >= 20000:"
+errado = "if total > 20000:"
+
+[[errores]]
+paso = 4
+descripcion = "Calcular el descuento con división normal, que deja un decimal."
+correcto = "descuento = total * 15 // 100"
+errado = "descuento = total * 15 / 100"
+
+[[errores]]
+paso = 5
+descripcion = "Cobrar la mitad del envío con división normal, que deja un decimal."
+correcto = "envio = envio // 2"
+errado = "envio = envio / 2"
+
+[[errores]]
+paso = 6
+descripcion = "Mostrar «Cupón inválido» también con el cupón NINGUNO."
+correcto = "elif cupon != \"NINGUNO\":"
+errado = "else:"
+
+[[errores]]
+paso = 7
+descripcion = "Poner la compra grande en la misma cadena de los cupones, de modo que un cupón válido la anula."
+correcto = "\nif total >= 50000:"
+errado = "\nelif total >= 50000:"
+
+[[errores]]
+paso = 8
+descripcion = "Sumar el descuento al total en vez de restarlo."
+correcto = "a_pagar = total - descuento + envio"
+errado = "a_pagar = total + descuento + envio"
+
+[[casos]]
+entradas = ["25000", "BIENVENIDA", "no"]
+salida = '''
+Descuento: $3750
+Envío: $3990
+Total a pagar: $25240
+'''
+
+[[casos]]
+entradas = ["15000", "BIENVENIDA", "si"]
+salida = '''
+Cupón no aplicable
+Descuento: $0
+Envío: $7990
+Total a pagar: $22990
+'''
+
+[[casos]]
+entradas = ["20000", "BIENVENIDA", "no"]
+salida = '''
+Descuento: $3000
+Envío: $3990
+Total a pagar: $20990
+'''
+
+[[casos]]
+entradas = ["30000", "ENVIOGRATIS", "si"]
+salida = '''
+Descuento: $0
+Envío: $0
+Total a pagar: $30000
+'''
+
+[[casos]]
+entradas = ["25000", "ENVIOGRATIS", "si"]
+salida = '''
+Descuento: $0
+Envío: $3995
+Total a pagar: $28995
+'''
+
+[[casos]]
+entradas = ["25000", "ENVIOGRATIS", "no"]
+salida = '''
+Descuento: $0
+Envío: $1995
+Total a pagar: $26995
+'''
+
+[[casos]]
+entradas = ["60000", "BIENVENIDA", "si"]
+salida = '''
+Descuento: $9000
+Envío: $0
+Total a pagar: $51000
+'''
+
+[[casos]]
+entradas = ["40000", "NINGUNO", "si"]
+salida = '''
+Descuento: $0
+Envío: $7990
+Total a pagar: $47990
+'''
+
+[[casos]]
+entradas = ["12000", "DESCUENTO10", "no"]
+salida = '''
+Cupón inválido
+Descuento: $0
+Envío: $3990
+Total a pagar: $15990
+'''
+
+[[casos]]
+entradas = ["50000", "bienvenida", "no"]
+salida = '''
+Cupón inválido
+Descuento: $0
+Envío: $0
+Total a pagar: $50000
+'''

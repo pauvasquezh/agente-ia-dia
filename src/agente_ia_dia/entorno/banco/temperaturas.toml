@@ -1,0 +1,255 @@
+id = "temperaturas"
+titulo = "Las temperaturas de la semana"
+reservado = true
+enunciado = '''
+Una estación meteorológica registra la temperatura máxima de cada día de una semana, de lunes a domingo. Escribe un programa que pida la temperatura de cada uno de los 7 días, clasifique cada día y al final entregue un resumen de la semana.
+
+El programa debe definir y usar dos funciones:
+- pedir_temperatura(dia): pide la temperatura del día con ese número, insistiendo hasta recibir una válida, y la retorna.
+- clasificar(temperatura): retorna el texto "fría", "templada" o "calurosa". No muestra nada en pantalla.
+
+Reglas:
+- Temperatura válida: un entero entre -10 y 45, ambos incluidos. Si no lo es, el programa muestra "Temperatura inválida" y vuelve a pedirla.
+- Fría: menos de 12 grados.
+- Templada: desde 12 grados y menos de 25.
+- Calurosa: 25 grados o más.
+- Por cada día el programa muestra su número (del 1 al 7), su temperatura y su clasificación, por ejemplo "Día 1: 14 grados, templada".
+- Máxima y mínima: la temperatura más alta y la más baja de la semana, cada una con el número de su día; si hay empate, el primero de ellos.
+- Promedio: la suma de las 7 temperaturas dividida por 7, con un decimal.
+
+Después de las líneas de cada día, el programa muestra exactamente estas cuatro líneas:
+
+Promedio: 17.3
+Máxima: 28 el día 5
+Mínima: 3 el día 2
+Días calurosos: 2
+'''
+solucion = '''
+def pedir_temperatura(dia):
+    temperatura = int(input(f"Temperatura del día {dia}: "))
+    while temperatura < -10 or temperatura > 45:
+        print("Temperatura inválida")
+        temperatura = int(input(f"Temperatura del día {dia}: "))
+    return temperatura
+
+
+def clasificar(temperatura):
+    if temperatura < 12:
+        return "fría"
+    elif temperatura < 25:
+        return "templada"
+    else:
+        return "calurosa"
+
+
+suma = 0
+maxima = 0
+dia_maxima = 0
+minima = 0
+dia_minima = 0
+calurosos = 0
+
+for dia in range(1, 8):
+    temperatura = pedir_temperatura(dia)
+    tipo = clasificar(temperatura)
+    print(f"Día {dia}: {temperatura} grados, {tipo}")
+    suma += temperatura
+    if tipo == "calurosa":
+        calurosos += 1
+    if dia == 1 or temperatura > maxima:
+        maxima = temperatura
+        dia_maxima = dia
+    if dia == 1 or temperatura < minima:
+        minima = temperatura
+        dia_minima = dia
+
+print(f"Promedio: {suma / 7:.1f}")
+print(f"Máxima: {maxima} el día {dia_maxima}")
+print(f"Mínima: {minima} el día {dia_minima}")
+print(f"Días calurosos: {calurosos}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir pedir_temperatura con su parámetro, de modo que retorne la temperatura válida." },
+    { componente = "ciclos", descripcion = "Dentro de pedir_temperatura, volver a pedir la temperatura mientras no esté entre -10 y 45." },
+    { componente = "funciones", descripcion = "Definir clasificar con su parámetro, de modo que retorne el texto en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de clasificar, separar fría, templada y calurosa con los límites 12 y 25." },
+    { componente = "ciclos", descripcion = "Recorrer los 7 días con un for que los numere del 1 al 7." },
+    { componente = "funciones", descripcion = "Con cada día, llamar a pedir_temperatura y a clasificar y guardar lo que retornan." },
+    { componente = "condicionales", descripcion = "Recordar la máxima y la mínima con su día, partiendo del primer día y quedándose con el primero si hay empate." },
+    { componente = "variables", descripcion = "Sumar las temperaturas, contar los días calurosos y mostrar el promedio con un decimal." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar la temperatura dentro de pedir_temperatura en vez de retornarla."
+correcto = '    return temperatura'
+errado = '    print(temperatura)'
+
+[[errores]]
+paso = 2
+descripcion = "Unir con and las dos condiciones de la temperatura, de modo que ninguna se rechaza."
+correcto = 'while temperatura < -10 or temperatura > 45:'
+errado = 'while temperatura < -10 and temperatura > 45:'
+
+[[errores]]
+paso = 4
+descripcion = "Clasificar como fría la temperatura de exactamente 12 grados."
+correcto = 'if temperatura < 12:'
+errado = 'if temperatura <= 12:'
+
+[[errores]]
+paso = 4
+descripcion = "Clasificar como templada la temperatura de exactamente 25 grados."
+correcto = 'elif temperatura < 25:'
+errado = 'elif temperatura <= 25:'
+
+[[errores]]
+paso = 5
+descripcion = "Recorrer solo 6 días por cortar mal el range."
+correcto = 'range(1, 8)'
+errado = 'range(1, 7)'
+
+[[errores]]
+paso = 6
+descripcion = "Llamar a clasificar sin guardar lo que retorna."
+correcto = 'tipo = clasificar(temperatura)'
+errado = 'clasificar(temperatura)'
+
+[[errores]]
+paso = 7
+descripcion = "Partir la máxima en 0 sin tomar el primer día, de modo que falla si todos los días están bajo cero."
+correcto = 'if dia == 1 or temperatura > maxima:'
+errado = 'if temperatura > maxima:'
+
+[[errores]]
+paso = 7
+descripcion = "Partir la mínima en 0 sin tomar el primer día, de modo que falla si todos los días están sobre cero."
+correcto = 'if dia == 1 or temperatura < minima:'
+errado = 'if temperatura < minima:'
+
+[[errores]]
+paso = 7
+descripcion = "Comparar con >= la máxima, de modo que con empate queda el último día."
+correcto = 'temperatura > maxima:'
+errado = 'temperatura >= maxima:'
+
+[[errores]]
+paso = 8
+descripcion = "Calcular el promedio con división entera."
+correcto = '{suma / 7:.1f}'
+errado = '{suma // 7}'
+
+[[casos]]
+entradas = [14, 3, 20, 26, 28, 15, 15]
+salida = '''
+Día 1: 14 grados, templada
+Día 2: 3 grados, fría
+Día 3: 20 grados, templada
+Día 4: 26 grados, calurosa
+Día 5: 28 grados, calurosa
+Día 6: 15 grados, templada
+Día 7: 15 grados, templada
+Promedio: 17.3
+Máxima: 28 el día 5
+Mínima: 3 el día 2
+Días calurosos: 2
+'''
+
+[[casos]]
+entradas = [12, 25, 11, 24, 30, 30, 8]
+salida = '''
+Día 1: 12 grados, templada
+Día 2: 25 grados, calurosa
+Día 3: 11 grados, fría
+Día 4: 24 grados, templada
+Día 5: 30 grados, calurosa
+Día 6: 30 grados, calurosa
+Día 7: 8 grados, fría
+Promedio: 20.0
+Máxima: 30 el día 5
+Mínima: 8 el día 7
+Días calurosos: 3
+'''
+
+[[casos]]
+entradas = [-11, -3, 46, -5, -10, -8, -2, -1, -5]
+salida = '''
+Temperatura inválida
+Día 1: -3 grados, fría
+Temperatura inválida
+Día 2: -5 grados, fría
+Día 3: -10 grados, fría
+Día 4: -8 grados, fría
+Día 5: -2 grados, fría
+Día 6: -1 grados, fría
+Día 7: -5 grados, fría
+Promedio: -4.9
+Máxima: -1 el día 6
+Mínima: -10 el día 3
+Días calurosos: 0
+'''
+
+[[casos]]
+entradas = [18, 18, 18, 18, 18, 18, 18]
+salida = '''
+Día 1: 18 grados, templada
+Día 2: 18 grados, templada
+Día 3: 18 grados, templada
+Día 4: 18 grados, templada
+Día 5: 18 grados, templada
+Día 6: 18 grados, templada
+Día 7: 18 grados, templada
+Promedio: 18.0
+Máxima: 18 el día 1
+Mínima: 18 el día 1
+Días calurosos: 0
+'''
+
+[[casos]]
+entradas = [33, 35, 31, 29, 50, 27, 25, 35]
+salida = '''
+Día 1: 33 grados, calurosa
+Día 2: 35 grados, calurosa
+Día 3: 31 grados, calurosa
+Día 4: 29 grados, calurosa
+Temperatura inválida
+Día 5: 27 grados, calurosa
+Día 6: 25 grados, calurosa
+Día 7: 35 grados, calurosa
+Promedio: 30.7
+Máxima: 35 el día 2
+Mínima: 25 el día 6
+Días calurosos: 7
+'''
+
+[[casos]]
+entradas = [10, 0, 7, 0, 12, 4, 9]
+salida = '''
+Día 1: 10 grados, fría
+Día 2: 0 grados, fría
+Día 3: 7 grados, fría
+Día 4: 0 grados, fría
+Día 5: 12 grados, templada
+Día 6: 4 grados, fría
+Día 7: 9 grados, fría
+Promedio: 6.0
+Máxima: 12 el día 5
+Mínima: 0 el día 2
+Días calurosos: 0
+'''
+
+[[casos]]
+entradas = [-1, 45, -10, 22, 13, 5, 26]
+salida = '''
+Día 1: -1 grados, fría
+Día 2: 45 grados, calurosa
+Día 3: -10 grados, fría
+Día 4: 22 grados, templada
+Día 5: 13 grados, templada
+Día 6: 5 grados, fría
+Día 7: 26 grados, calurosa
+Promedio: 14.3
+Máxima: 45 el día 2
+Mínima: -10 el día 3
+Días calurosos: 2
+'''

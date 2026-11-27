@@ -1,0 +1,203 @@
+id = "parejas"
+titulo = "Las parejas del laboratorio"
+reservado = true
+enunciado = '''
+En el laboratorio de programación se trabaja de a dos en cada mesón. La profesora deja que cada estudiante elija a su compañero, pero la pareja solo se forma si la elección es mutua. Escribe un programa que, mesón por mesón, pida el nombre del primer estudiante y a quién elige, y luego el nombre del segundo estudiante y a quién elige, hasta que en el nombre del primer estudiante se ingrese "fin". El programa no sabe de antemano cuántos mesones habrá.
+
+El programa debe definir y usar una función:
+- es_mutua(nombre_a, eleccion_a, nombre_b, eleccion_b): recibe los dos nombres del mesón y la elección de cada uno, y retorna True si cada uno eligió al otro, o False si no. No muestra nada en pantalla.
+
+Reglas:
+- Los nombres y las elecciones se comparan sin distinguir mayúsculas de minúsculas: "Ana", "ANA" y "ana" son la misma persona. El programa los trabaja y los muestra en minúsculas. Lo mismo vale para "fin".
+- Elección válida: nadie puede elegirse a sí mismo. Si la elección es igual al propio nombre, el programa muestra "Elección inválida: nadie puede elegirse a sí mismo" y vuelve a pedirla.
+- Pareja formada: si la elección es mutua, el programa muestra, por ejemplo, "Mesón 1: pareja formada por ana y beto". Si no, muestra "Mesón 1: sin acuerdo" y los dos estudiantes del mesón quedan sin pareja. Los mesones se numeran desde 1.
+- Al final, si no hubo mesones se muestra "Sin registros"; si todos los estudiantes quedaron con pareja se muestra "Todos tienen pareja"; si no, se muestra cuántos estudiantes quedaron sin pareja.
+
+Al terminar, el programa muestra exactamente estas tres líneas:
+
+Mesones: 2
+Parejas formadas: 1
+Estudiantes sin pareja: 2
+'''
+solucion = '''
+def es_mutua(nombre_a, eleccion_a, nombre_b, eleccion_b):
+    return eleccion_a == nombre_b and eleccion_b == nombre_a
+
+
+mesones = 0
+parejas = 0
+sin_pareja = 0
+
+nombre_a = input("Primer estudiante (fin para terminar): ").lower()
+while nombre_a != "fin":
+    mesones += 1
+    eleccion_a = input(f"¿A quién elige {nombre_a}? ").lower()
+    while eleccion_a == nombre_a:
+        print("Elección inválida: nadie puede elegirse a sí mismo")
+        eleccion_a = input(f"¿A quién elige {nombre_a}? ").lower()
+    nombre_b = input("Segundo estudiante: ").lower()
+    eleccion_b = input(f"¿A quién elige {nombre_b}? ").lower()
+    while eleccion_b == nombre_b:
+        print("Elección inválida: nadie puede elegirse a sí mismo")
+        eleccion_b = input(f"¿A quién elige {nombre_b}? ").lower()
+    if es_mutua(nombre_a, eleccion_a, nombre_b, eleccion_b):
+        parejas += 1
+        print(f"Mesón {mesones}: pareja formada por {nombre_a} y {nombre_b}")
+    else:
+        sin_pareja += 2
+        print(f"Mesón {mesones}: sin acuerdo")
+    nombre_a = input("Primer estudiante (fin para terminar): ").lower()
+
+print(f"Mesones: {mesones}")
+print(f"Parejas formadas: {parejas}")
+if mesones == 0:
+    print("Sin registros")
+elif sin_pareja == 0:
+    print("Todos tienen pareja")
+else:
+    print(f"Estudiantes sin pareja: {sin_pareja}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir es_mutua con sus cuatro parámetros, de modo que retorne True o False en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de es_mutua, exigir que se cumplan las dos elecciones a la vez, cada uno eligiendo al otro." },
+    { componente = "variables", descripcion = "Dejar en cero los mesones, las parejas y los estudiantes sin pareja." },
+    { componente = "ciclos", descripcion = "Pedir mesones hasta que el primer nombre sea \"fin\", leyendo uno antes del ciclo y otro al final de cada vuelta." },
+    { componente = "variables", descripcion = "Pasar a minúsculas cada nombre y cada elección apenas se leen." },
+    { componente = "ciclos", descripcion = "Volver a pedir cada elección mientras sea igual al nombre de quien elige." },
+    { componente = "funciones", descripcion = "Llamar a es_mutua con los cuatro datos del mesón en orden y usar lo que retorna." },
+    { componente = "condicionales", descripcion = "Contar una pareja si la elección es mutua, o dos estudiantes sin pareja si no, mostrando el mensaje del mesón." },
+    { componente = "condicionales", descripcion = "Al final, revisar primero si no hubo mesones, después si todos tienen pareja, y si no mostrar cuántos quedaron sin pareja." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el resultado dentro de es_mutua en vez de retornarlo."
+correcto = "return eleccion_a == nombre_b and eleccion_b == nombre_a"
+errado = "print(eleccion_a == nombre_b and eleccion_b == nombre_a)"
+
+[[errores]]
+paso = 2
+descripcion = "Unir con or las dos elecciones, de modo que basta con que uno elija al otro."
+correcto = "eleccion_a == nombre_b and eleccion_b == nombre_a"
+errado = "eleccion_a == nombre_b or eleccion_b == nombre_a"
+
+[[errores]]
+paso = 2
+descripcion = "Revisar solo la elección del primer estudiante."
+correcto = "return eleccion_a == nombre_b and eleccion_b == nombre_a"
+errado = "return eleccion_a == nombre_b"
+
+[[errores]]
+paso = 5
+descripcion = "Olvidar pasar a minúsculas el nombre del segundo estudiante."
+correcto = "nombre_b = input(\"Segundo estudiante: \").lower()"
+errado = "nombre_b = input(\"Segundo estudiante: \")"
+
+[[errores]]
+paso = 6
+descripcion = "Validar la elección con un if, de modo que se pide de nuevo solo una vez."
+correcto = "while eleccion_a == nombre_a:"
+errado = "if eleccion_a == nombre_a:"
+
+[[errores]]
+paso = 7
+descripcion = "Llamar a es_mutua cruzando las elecciones de los dos estudiantes."
+correcto = "if es_mutua(nombre_a, eleccion_a, nombre_b, eleccion_b):"
+errado = "if es_mutua(nombre_a, eleccion_b, nombre_b, eleccion_a):"
+
+[[errores]]
+paso = 8
+descripcion = "Contar a los dos estudiantes de la pareja en vez de la pareja."
+correcto = "parejas += 1"
+errado = "parejas += 2"
+
+[[errores]]
+paso = 8
+descripcion = "Contar un solo estudiante sin pareja cuando no hay acuerdo."
+correcto = "sin_pareja += 2"
+errado = "sin_pareja += 1"
+
+[[errores]]
+paso = 9
+descripcion = "Revisar primero si todos tienen pareja, de modo que sin registros se muestra \"Todos tienen pareja\"."
+correcto = "if mesones == 0:\n    print(\"Sin registros\")\nelif sin_pareja == 0:\n    print(\"Todos tienen pareja\")"
+errado = "if sin_pareja == 0:\n    print(\"Todos tienen pareja\")\nelif mesones == 0:\n    print(\"Sin registros\")"
+
+[[casos]]
+entradas = ["ana", "beto", "beto", "ana", "carla", "diego", "diego", "elisa", "fin"]
+salida = '''
+Mesón 1: pareja formada por ana y beto
+Mesón 2: sin acuerdo
+Mesones: 2
+Parejas formadas: 1
+Estudiantes sin pareja: 2
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Mesones: 0
+Parejas formadas: 0
+Sin registros
+'''
+
+[[casos]]
+entradas = ["ana", "beto", "beto", "ana", "carla", "diego", "diego", "carla", "fin"]
+salida = '''
+Mesón 1: pareja formada por ana y beto
+Mesón 2: pareja formada por carla y diego
+Mesones: 2
+Parejas formadas: 2
+Todos tienen pareja
+'''
+
+[[casos]]
+entradas = ["Ana", "Beto", "beto", "ANA", "fin"]
+salida = '''
+Mesón 1: pareja formada por ana y beto
+Mesones: 1
+Parejas formadas: 1
+Todos tienen pareja
+'''
+
+[[casos]]
+entradas = ["Ana", "beto", "Beto", "ana", "fin"]
+salida = '''
+Mesón 1: pareja formada por ana y beto
+Mesones: 1
+Parejas formadas: 1
+Todos tienen pareja
+'''
+
+[[casos]]
+entradas = ["carla", "carla", "carla", "franco", "ana", "ana", "ana", "carla", "fin"]
+salida = '''
+Elección inválida: nadie puede elegirse a sí mismo
+Elección inválida: nadie puede elegirse a sí mismo
+Elección inválida: nadie puede elegirse a sí mismo
+Elección inválida: nadie puede elegirse a sí mismo
+Mesón 1: sin acuerdo
+Mesones: 1
+Parejas formadas: 0
+Estudiantes sin pareja: 2
+'''
+
+[[casos]]
+entradas = ["ana", "beto", "beto", "carla", "fin"]
+salida = '''
+Mesón 1: sin acuerdo
+Mesones: 1
+Parejas formadas: 0
+Estudiantes sin pareja: 2
+'''
+
+[[casos]]
+entradas = ["ana", "beto", "beto", "ana", "carla", "diego", "diego", "ana", "elisa", "franco", "franco", "elisa", "FIN"]
+salida = '''
+Mesón 1: pareja formada por ana y beto
+Mesón 2: sin acuerdo
+Mesón 3: pareja formada por elisa y franco
+Mesones: 3
+Parejas formadas: 2
+Estudiantes sin pareja: 2
+'''

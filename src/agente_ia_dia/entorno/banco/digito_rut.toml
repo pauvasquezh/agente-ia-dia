@@ -1,0 +1,176 @@
+id = "digito_rut"
+titulo = "El dígito verificador del RUT"
+enunciado = '''
+El último carácter de un RUT chileno, el dígito verificador, se calcula a partir de los otros dígitos y sirve para detectar errores de tipeo. Una oficina de admisión quiere revisar varios RUT antes de guardarlos. Escribe un programa que pida la cantidad de RUT a revisar y luego, para cada uno, el número sin dígito verificador y el dígito verificador ingresado, y diga si el RUT es válido.
+
+El programa debe definir y usar una función:
+- digito_verificador(numero): retorna el dígito verificador que le corresponde al número, como texto ("0" a "9" o "K"). No muestra nada en pantalla.
+
+Reglas:
+- Cantidad de RUT: un entero mayor que 0. No se valida.
+- Número: un entero mayor que 0, sin puntos ni dígito verificador. No se valida.
+- Dígito ingresado: se usa sin espacios al principio ni al final y en mayúscula, de modo que "k" y "K" son lo mismo.
+- Cálculo del dígito verificador:
+  1. Se recorren los dígitos del número de derecha a izquierda (el último dígito se obtiene con numero % 10 y se quita con numero // 10).
+  2. Cada dígito se multiplica por un factor que parte en 2 y sube de a 1 (2, 3, 4, 5, 6, 7); después de 7 vuelve a 2. Se suman todos esos productos.
+  3. Se calcula 11 menos el resto de dividir esa suma por 11.
+  4. Si el resultado es 11, el dígito es "0"; si es 10, el dígito es "K"; en otro caso, es ese número como texto.
+- Por cada RUT el programa muestra el número y el dígito ingresado, separados por un guion, y si es válido o no; si no es válido, muestra también el dígito correcto. Por ejemplo "RUT 12345678-5: válido" o "RUT 11111111-2: inválido, debería ser 1".
+
+Después de las líneas de cada RUT, el programa muestra exactamente estas dos líneas:
+
+Válidos: 1
+Inválidos: 1
+'''
+solucion = '''
+def digito_verificador(numero):
+    suma = 0
+    factor = 2
+    while numero > 0:
+        suma += numero % 10 * factor
+        numero = numero // 10
+        factor += 1
+        if factor > 7:
+            factor = 2
+    resto = 11 - suma % 11
+    if resto == 11:
+        return "0"
+    elif resto == 10:
+        return "K"
+    else:
+        return str(resto)
+
+
+cantidad = int(input("Cantidad de RUT: "))
+
+validos = 0
+invalidos = 0
+
+for vuelta in range(cantidad):
+    numero = int(input("Número sin dígito verificador: "))
+    digito = input("Dígito verificador: ").strip().upper()
+    esperado = digito_verificador(numero)
+    if digito == esperado:
+        print(f"RUT {numero}-{digito}: válido")
+        validos += 1
+    else:
+        print(f"RUT {numero}-{digito}: inválido, debería ser {esperado}")
+        invalidos += 1
+
+print(f"Válidos: {validos}")
+print(f"Inválidos: {invalidos}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir digito_verificador con su parámetro, de modo que retorne el dígito como texto en vez de mostrarlo." },
+    { componente = "ciclos", descripcion = "Dentro de la función, recorrer los dígitos con un while, sacando el último con % 10 y quitándolo con // 10." },
+    { componente = "condicionales", descripcion = "Subir el factor de a 1 y devolverlo a 2 después de 7." },
+    { componente = "variables", descripcion = "Acumular la suma de los productos y calcular 11 menos el resto de dividirla por 11." },
+    { componente = "condicionales", descripcion = "Convertir el 11 en \"0\" y el 10 en \"K\", y los demás resultados en texto." },
+    { componente = "variables", descripcion = "Leer el dígito ingresado sin espacios y en mayúscula." },
+    { componente = "ciclos", descripcion = "Revisar la cantidad de RUT pedida con un for." },
+    { componente = "funciones", descripcion = "Con cada RUT, llamar a digito_verificador con el número, guardar lo que retorna y compararlo con el dígito ingresado." },
+    { componente = "condicionales", descripcion = "Mostrar si el RUT es válido o no, contar válidos e inválidos y mostrar los totales." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Retornar el número en vez del texto, de modo que nunca es igual al dígito ingresado."
+correcto = 'return str(resto)'
+errado = 'return resto'
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar la K dentro de la función en vez de retornarla."
+correcto = 'return "K"'
+errado = 'print("K")'
+
+[[errores]]
+paso = 2
+descripcion = "Quitar el último dígito con división normal en vez de división entera."
+correcto = 'numero = numero // 10'
+errado = 'numero = numero / 10'
+
+[[errores]]
+paso = 3
+descripcion = "Devolver el factor a 2 al llegar a 7, de modo que nunca se multiplica por 7."
+correcto = 'if factor > 7:'
+errado = 'if factor >= 7:'
+
+[[errores]]
+paso = 4
+descripcion = "Usar directamente el resto de la división por 11, sin restarlo de 11."
+correcto = 'resto = 11 - suma % 11'
+errado = 'resto = suma % 11'
+
+[[errores]]
+paso = 5
+descripcion = "Confundir los casos especiales y convertir el 11 en \"K\"."
+correcto = 'return "0"'
+errado = 'return "K"'
+
+[[errores]]
+paso = 6
+descripcion = "No pasar a mayúscula el dígito ingresado, de modo que una k minúscula no calza."
+correcto = 'input("Dígito verificador: ").strip().upper()'
+errado = 'input("Dígito verificador: ").strip()'
+
+[[errores]]
+paso = 8
+descripcion = "Llamar a la función con el dígito ingresado en vez del número."
+correcto = 'esperado = digito_verificador(numero)'
+errado = 'esperado = digito_verificador(int(digito))'
+
+[[casos]]
+entradas = [2, 12345678, "5", 11111111, "2"]
+salida = '''
+RUT 12345678-5: válido
+RUT 11111111-2: inválido, debería ser 1
+Válidos: 1
+Inválidos: 1
+'''
+
+[[casos]]
+entradas = [3, 6, "k", 7, "9", 19, "0"]
+salida = '''
+RUT 6-K: válido
+RUT 7-9: inválido, debería ser 8
+RUT 19-0: inválido, debería ser 1
+Válidos: 1
+Inválidos: 2
+'''
+
+[[casos]]
+entradas = [1, 23456789, " 6 "]
+salida = '''
+RUT 23456789-6: válido
+Válidos: 1
+Inválidos: 0
+'''
+
+[[casos]]
+entradas = [2, 9876543, "3", 30686957, "4"]
+salida = '''
+RUT 9876543-3: válido
+RUT 30686957-4: válido
+Válidos: 2
+Inválidos: 0
+'''
+
+[[casos]]
+entradas = [1, 1000000, "K"]
+salida = '''
+RUT 1000000-K: inválido, debería ser 9
+Válidos: 0
+Inválidos: 1
+'''
+
+[[casos]]
+entradas = [4, 15111111, "1", 19876543, "0", 16543210, "k", 5126663, "3"]
+salida = '''
+RUT 15111111-1: inválido, debería ser 4
+RUT 19876543-0: válido
+RUT 16543210-K: válido
+RUT 5126663-3: válido
+Válidos: 3
+Inválidos: 1
+'''

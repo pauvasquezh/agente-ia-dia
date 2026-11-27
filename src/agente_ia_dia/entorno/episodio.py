@@ -8,8 +8,11 @@ from .ejercicios import Ejercicio, cargar_banco
 from .estudiante import Estudiante, crear_estudiante
 
 EJERCICIOS_DE_PRACTICA = 8
+EJERCICIOS_DE_POSTPRUEBA = 4
 INTENTOS_EN_PRACTICA = 10
 INTENTOS_EN_POSTPRUEBA = 3
+SEMILLAS_DE_DESARROLLO = range(1, 201)
+SEMILLAS_RESERVADAS = range(201, 301)
 
 
 @dataclass(frozen=True)
@@ -56,7 +59,7 @@ def episodio(perfil: str, semilla: int, politica) -> dict:
     """Corre un episodio completo y devuelve lo que pasó en la práctica y en la postprueba."""
     azar = random.Random(semilla)
     estudiante = crear_estudiante(perfil, azar)
-    ejercicios = list(cargar_banco().values())
+    ejercicios = list(cargar_banco(reservados=semilla in SEMILLAS_RESERVADAS).values())
     azar.shuffle(ejercicios)
     practica = []
     dejo_la_unidad = False
@@ -67,7 +70,7 @@ def episodio(perfil: str, semilla: int, politica) -> dict:
             break
     postprueba = [
         trabajar(estudiante, ejercicio, sin_ayuda, INTENTOS_EN_POSTPRUEBA)
-        for ejercicio in ejercicios[EJERCICIOS_DE_PRACTICA:]
+        for ejercicio in ejercicios[EJERCICIOS_DE_PRACTICA:EJERCICIOS_DE_PRACTICA + EJERCICIOS_DE_POSTPRUEBA]
     ]
     return {
         "perfil": perfil,

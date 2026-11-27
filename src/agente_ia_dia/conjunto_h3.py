@@ -11,13 +11,16 @@ from .redactor import PEDIDOS, pedir
 from .verificador import verificar, zonas
 
 SITUACIONES_POR_EJERCICIO = 2
+EJERCICIOS = ("cajero", "cine", "cuenta_luz", "estacionamiento", "fotorradar", "medidor_agua",
+              "natacion", "notas_curso", "palitos", "penales", "primos", "tenis")
 
 
 def situaciones(semilla: int = 1) -> list[tuple]:
     """Por ejercicio, programas con uno o dos errores anotados que no pasan todos los casos."""
     azar = random.Random(semilla)
     elegidas = []
-    for ejercicio in cargar_banco().values():
+    banco = cargar_banco()
+    for ejercicio in map(banco.get, EJERCICIOS):
         vistas = set()
         while len(vistas) < SITUACIONES_POR_EJERCICIO:
             codigo = ejercicio.con_errores(azar.sample(ejercicio.errores, azar.choice([1, 2])))

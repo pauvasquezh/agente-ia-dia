@@ -1,0 +1,229 @@
+id = "sala_ensayo"
+titulo = "La sala de ensayo"
+reservado = true
+enunciado = '''
+Una sala de ensayo para bandas se arrienda por bloques de una hora, y cada bloque se identifica por su hora de inicio: hay bloques a las 10, 11, 12, 13 y 14 horas. Escribe un programa que registre las reservas del día. Por cada reserva pide el nombre de la banda y luego la hora (un entero). Las reservas terminan cuando se ingresa "fin" como nombre de banda; en ese caso no se pide hora. El programa no sabe de antemano cuántas reservas se pedirán.
+
+Como aún no usamos listas ni diccionarios, el programa guarda la banda de cada bloque en su propia variable (banda_10, banda_11, banda_12, banda_13 y banda_14), con el texto vacío "" mientras el bloque está libre.
+
+El programa debe definir y usar dos funciones:
+- en_horario(hora): recibe una hora y retorna True si está entre 10 y 14, ambas incluidas, o False si no. No muestra nada en pantalla.
+- banda_en(hora, banda_10, banda_11, banda_12, banda_13, banda_14): recibe una hora del horario y las cinco bandas, y retorna la banda que tiene reservado ese bloque, o "" si está libre. No muestra nada en pantalla.
+
+Reglas:
+- Fuera de horario: si la hora no es de un bloque de la sala, el programa muestra "Fuera de horario: " seguido de la banda y la hora, por ejemplo "Fuera de horario: rayos 15", y no reserva nada.
+- Ocupada: si el bloque ya tiene banda, el programa muestra de quién es, por ejemplo "Ocupada: eco 11 (es de rayos)", y la reserva anterior se mantiene. Esto vale también si la misma banda vuelve a pedir su bloque.
+- Reservada: si el bloque está libre, queda para esa banda y el programa muestra, por ejemplo, "Reservada: rayos 11".
+- Horas libres: las horas de los bloques sin banda, de menor a mayor y separadas por coma y espacio. Si no queda ninguna, se muestra "Horas libres: ninguna".
+
+Por ejemplo, con las reservas rayos 11, eco 11, rayos 15 y nube 10, el programa muestra exactamente:
+
+Reservada: rayos 11
+Ocupada: eco 11 (es de rayos)
+Fuera de horario: rayos 15
+Reservada: nube 10
+Reservas: 2, libres: 3
+Horas libres: 12, 13, 14
+'''
+solucion = '''
+def en_horario(hora):
+    return hora >= 10 and hora <= 14
+
+
+def banda_en(hora, banda_10, banda_11, banda_12, banda_13, banda_14):
+    if hora == 10:
+        return banda_10
+    elif hora == 11:
+        return banda_11
+    elif hora == 12:
+        return banda_12
+    elif hora == 13:
+        return banda_13
+    else:
+        return banda_14
+
+
+banda_10 = ""
+banda_11 = ""
+banda_12 = ""
+banda_13 = ""
+banda_14 = ""
+reservas = 0
+
+banda = input("Banda (fin para terminar): ")
+while banda != "fin":
+    hora = int(input("Hora: "))
+    if not en_horario(hora):
+        print(f"Fuera de horario: {banda} {hora}")
+    else:
+        duena = banda_en(hora, banda_10, banda_11, banda_12, banda_13, banda_14)
+        if duena != "":
+            print(f"Ocupada: {banda} {hora} (es de {duena})")
+        else:
+            if hora == 10:
+                banda_10 = banda
+            elif hora == 11:
+                banda_11 = banda
+            elif hora == 12:
+                banda_12 = banda
+            elif hora == 13:
+                banda_13 = banda
+            else:
+                banda_14 = banda
+            reservas += 1
+            print(f"Reservada: {banda} {hora}")
+    banda = input("Banda (fin para terminar): ")
+
+libres = ""
+for hora in range(10, 15):
+    if banda_en(hora, banda_10, banda_11, banda_12, banda_13, banda_14) == "":
+        if libres != "":
+            libres += ", "
+        libres += str(hora)
+
+print(f"Reservas: {reservas}, libres: {5 - reservas}")
+if libres == "":
+    print("Horas libres: ninguna")
+else:
+    print(f"Horas libres: {libres}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir en_horario con la hora como parámetro, de modo que retorne si está entre 10 y 14, ambas incluidas, sin mostrar nada." },
+    { componente = "funciones", descripcion = "Definir banda_en con la hora y las cinco bandas como parámetros, de modo que retorne la banda de ese bloque o \"\" si está libre." },
+    { componente = "variables", descripcion = "Dejar vacías las cinco bandas y en cero la cantidad de reservas antes de leer." },
+    { componente = "ciclos", descripcion = "Leer bandas hasta que llegue \"fin\", pidiendo la hora de cada una como entero y leyendo la banda siguiente al final de cada vuelta." },
+    { componente = "condicionales", descripcion = "Llamar a en_horario y rechazar la hora fuera de horario con su mensaje, sin reservar." },
+    { componente = "condicionales", descripcion = "Llamar a banda_en y, si el bloque ya tiene banda, mostrar \"Ocupada\" con el nombre de quien lo tiene, sin sobrescribirlo." },
+    { componente = "condicionales", descripcion = "Si el bloque está libre, guardar la banda en la variable de su hora, contar la reserva y mostrar \"Reservada\"." },
+    { componente = "ciclos", descripcion = "Recorrer las horas de 10 a 14 con un for y armar el texto de las horas libres, con coma y espacio desde la segunda." },
+    { componente = "condicionales", descripcion = "Mostrar las dos líneas finales, con \"ninguna\" cuando no quedan horas libres." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Dejar fuera del horario el bloque de las 10."
+correcto = 'hora >= 10 and'
+errado = 'hora > 10 and'
+
+[[errores]]
+paso = 1
+descripcion = "Dejar fuera del horario el bloque de las 14."
+correcto = 'and hora <= 14'
+errado = 'and hora < 14'
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el resultado dentro de en_horario en vez de retornarlo."
+correcto = 'return hora >= 10 and hora <= 14'
+errado = 'print(hora >= 10 and hora <= 14)'
+
+[[errores]]
+paso = 4
+descripcion = "Dejar la hora como texto, sin convertirla a entero."
+correcto = 'hora = int(input("Hora: "))'
+errado = 'hora = input("Hora: ")'
+
+[[errores]]
+paso = 6
+descripcion = "Rechazar solo cuando la misma banda pide de nuevo su bloque, de modo que otra banda sobrescribe la reserva."
+correcto = 'if duena != "":'
+errado = 'if duena == banda:'
+
+[[errores]]
+paso = 6
+descripcion = "Mostrar \"Ocupada\" sin decir de quién es el bloque."
+correcto = ' (es de {duena})'
+errado = ''
+
+[[errores]]
+paso = 8
+descripcion = "Recorrer las horas con range(10, 14), dejando fuera el bloque de las 14."
+correcto = 'range(10, 15)'
+errado = 'range(10, 14)'
+
+[[errores]]
+paso = 8
+descripcion = "Poner la coma también antes de la primera hora libre."
+correcto = "        if libres != \"\":\n            libres += \", \""
+errado = '        libres += ", "'
+
+[[casos]]
+entradas = ["rayos", "11", "eco", "11", "rayos", "15", "nube", "10", "fin"]
+salida = '''
+Reservada: rayos 11
+Ocupada: eco 11 (es de rayos)
+Fuera de horario: rayos 15
+Reservada: nube 10
+Reservas: 2, libres: 3
+Horas libres: 12, 13, 14
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Reservas: 0, libres: 5
+Horas libres: 10, 11, 12, 13, 14
+'''
+
+[[casos]]
+entradas = ["luna", "9", "luna", "14", "sol", "10", "sol", "14", "fin"]
+salida = '''
+Fuera de horario: luna 9
+Reservada: luna 14
+Reservada: sol 10
+Ocupada: sol 14 (es de luna)
+Reservas: 2, libres: 3
+Horas libres: 11, 12, 13
+'''
+
+[[casos]]
+entradas = ["a", "10", "b", "11", "c", "12", "d", "13", "e", "14", "f", "12", "fin"]
+salida = '''
+Reservada: a 10
+Reservada: b 11
+Reservada: c 12
+Reservada: d 13
+Reservada: e 14
+Ocupada: f 12 (es de c)
+Reservas: 5, libres: 0
+Horas libres: ninguna
+'''
+
+[[casos]]
+entradas = ["eco", "13", "eco", "13", "eco", "12", "rayos", "20", "fin"]
+salida = '''
+Reservada: eco 13
+Ocupada: eco 13 (es de eco)
+Reservada: eco 12
+Fuera de horario: rayos 20
+Reservas: 2, libres: 3
+Horas libres: 10, 11, 14
+'''
+
+[[casos]]
+entradas = ["a", "14", "fin"]
+salida = '''
+Reservada: a 14
+Reservas: 1, libres: 4
+Horas libres: 10, 11, 12, 13
+'''
+
+[[casos]]
+entradas = ["a", "8", "b", "20", "c", "0", "fin"]
+salida = '''
+Fuera de horario: a 8
+Fuera de horario: b 20
+Fuera de horario: c 0
+Reservas: 0, libres: 5
+Horas libres: 10, 11, 12, 13, 14
+'''
+
+[[casos]]
+entradas = ["x", "12", "y", "12", "z", "12", "fin"]
+salida = '''
+Reservada: x 12
+Ocupada: y 12 (es de x)
+Ocupada: z 12 (es de x)
+Reservas: 1, libres: 4
+Horas libres: 10, 11, 13, 14
+'''

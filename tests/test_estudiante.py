@@ -4,7 +4,7 @@ from agente_ia_dia.entorno.ejecutor import ejecutar
 from agente_ia_dia.entorno.ejercicios import COMPONENTES, cargar_banco
 from agente_ia_dia.entorno.estudiante import Estudiante
 
-BANCO = cargar_banco()
+BANCO = cargar_banco(reservados=True)
 
 
 def estudiante(dominio, semilla=1):
@@ -30,7 +30,7 @@ def test_la_misma_semilla_da_los_mismos_errores():
 
 def test_solo_se_equivoca_en_los_componentes_que_no_domina():
     dominio = dict.fromkeys(COMPONENTES, 1.0) | {"ciclos": 0.0}
-    for ejercicio in BANCO.values():
+    for ejercicio in (e for e in BANCO.values() if "ciclos" in e.componentes):
         errores = Estudiante(dominio, random.Random(1)).errores_en(ejercicio)
         assert errores
         assert {ejercicio.pasos[error.paso - 1].componente for error in errores} == {"ciclos"}

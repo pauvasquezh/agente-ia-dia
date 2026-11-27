@@ -1,0 +1,196 @@
+id = "pasaporte"
+titulo = "El pasaporte de la Semana de la Ciencia"
+enunciado = '''
+En la Semana de la Ciencia del colegio hay cuatro laboratorios abiertos: fisica, quimica, biologia y robotica. Cada estudiante lleva un pasaporte que se timbra en cada laboratorio que visita, y quien junta los cuatro timbres gana un premio. Un estudiante puede visitar el mismo laboratorio varias veces, pero cada laboratorio se timbra una sola vez. Escribe un programa que pida, estudiante por estudiante, su nombre y luego los laboratorios que visitó, de a uno, hasta que se ingrese "listo". La lista de estudiantes termina cuando se ingresa "fin" como nombre. El programa no sabe de antemano cuántos estudiantes ni cuántas visitas habrá.
+
+Reglas:
+- Laboratorio válido: exactamente uno de los textos "fisica", "quimica", "biologia" o "robotica", en minúsculas y sin tildes. Si se ingresa otra cosa, el programa muestra "Laboratorio desconocido: " seguido de lo ingresado (por ejemplo "Laboratorio desconocido: arte") y no lo cuenta.
+- Timbres: la cantidad de laboratorios distintos que visitó el estudiante. Repetir un laboratorio no suma otro timbre.
+- Al terminar con cada estudiante (cuando se ingresa "listo"), el programa muestra su nombre y sus timbres, por ejemplo "ana: 4 de 4".
+- Visitantes: la cantidad de estudiantes ingresados, aunque no tengan ningún timbre.
+- Pasaporte completo: el estudiante tiene los 4 timbres.
+- Premiados: los nombres de los estudiantes con pasaporte completo, en el orden en que se ingresaron y separados por coma y espacio. Si no hay ninguno, se muestra "Premiados: ninguno".
+- No se usan listas: el programa recuerda qué laboratorios ya timbró cada estudiante con una variable por laboratorio, y arma el texto de los premiados juntando nombres.
+
+Por ejemplo, si ana visita fisica, quimica, fisica, biologia y robotica, beto visita quimica dos veces y carla visita robotica, el programa muestra exactamente:
+
+ana: 4 de 4
+beto: 1 de 4
+carla: 1 de 4
+Visitantes: 3
+Pasaportes completos: 1
+Premiados: ana
+'''
+solucion = '''
+visitantes = 0
+completos = 0
+premiados = ""
+
+estudiante = input("Estudiante (fin para terminar): ")
+while estudiante != "fin":
+    visitantes += 1
+    fisica = False
+    quimica = False
+    biologia = False
+    robotica = False
+    timbres = 0
+    laboratorio = input("Laboratorio (listo para terminar): ")
+    while laboratorio != "listo":
+        if laboratorio != "fisica" and laboratorio != "quimica" and laboratorio != "biologia" and laboratorio != "robotica":
+            print(f"Laboratorio desconocido: {laboratorio}")
+        elif laboratorio == "fisica" and not fisica:
+            fisica = True
+            timbres += 1
+        elif laboratorio == "quimica" and not quimica:
+            quimica = True
+            timbres += 1
+        elif laboratorio == "biologia" and not biologia:
+            biologia = True
+            timbres += 1
+        elif laboratorio == "robotica" and not robotica:
+            robotica = True
+            timbres += 1
+        laboratorio = input("Laboratorio (listo para terminar): ")
+    print(f"{estudiante}: {timbres} de 4")
+    if timbres == 4:
+        completos += 1
+        if premiados != "":
+            premiados += ", "
+        premiados += estudiante
+    estudiante = input("Estudiante (fin para terminar): ")
+
+print(f"Visitantes: {visitantes}")
+print(f"Pasaportes completos: {completos}")
+if completos == 0:
+    print("Premiados: ninguno")
+else:
+    print(f"Premiados: {premiados}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero los visitantes y los pasaportes completos, y vacío el texto de los premiados." },
+    { componente = "ciclos", descripcion = "Leer nombres hasta que llegue \"fin\", leyendo uno antes del ciclo y otro al final de cada vuelta." },
+    { componente = "variables", descripcion = "Al empezar cada estudiante, marcar los cuatro laboratorios como no timbrados y dejar sus timbres en cero." },
+    { componente = "ciclos", descripcion = "Leer los laboratorios del estudiante hasta que llegue \"listo\", dentro del ciclo de estudiantes." },
+    { componente = "condicionales", descripcion = "Avisar con \"Laboratorio desconocido\" cuando el texto no es ninguno de los cuatro, sin contarlo." },
+    { componente = "condicionales", descripcion = "Timbrar un laboratorio y sumar un timbre solo si el estudiante no lo tenía timbrado." },
+    { componente = "condicionales", descripcion = "Si el estudiante juntó los 4 timbres, contarlo y agregar su nombre a los premiados, con coma y espacio desde el segundo." },
+    { componente = "condicionales", descripcion = "Mostrar las tres líneas finales, con \"ninguno\" cuando no hay premiados." },
+]
+
+[[errores]]
+paso = 3
+descripcion = "Dejar los laboratorios y los timbres en su valor inicial una sola vez, antes del ciclo, de modo que se arrastran de un estudiante al siguiente."
+correcto = "estudiante = input(\"Estudiante (fin para terminar): \")\nwhile estudiante != \"fin\":\n    visitantes += 1\n    fisica = False\n    quimica = False\n    biologia = False\n    robotica = False\n    timbres = 0\n"
+errado = "fisica = False\nquimica = False\nbiologia = False\nrobotica = False\ntimbres = 0\nestudiante = input(\"Estudiante (fin para terminar): \")\nwhile estudiante != \"fin\":\n    visitantes += 1\n"
+
+[[errores]]
+paso = 5
+descripcion = "Unir con or las condiciones del laboratorio desconocido, de modo que todo laboratorio se rechaza."
+correcto = 'if laboratorio != "fisica" and laboratorio != "quimica" and laboratorio != "biologia" and laboratorio != "robotica":'
+errado = 'if laboratorio != "fisica" or laboratorio != "quimica" or laboratorio != "biologia" or laboratorio != "robotica":'
+
+[[errores]]
+paso = 6
+descripcion = "Contar las visitas en vez de los laboratorios distintos: sumar un timbre aunque el laboratorio ya estuviera timbrado."
+correcto = 'elif laboratorio == "fisica" and not fisica:'
+errado = 'elif laboratorio == "fisica":'
+
+[[errores]]
+paso = 7
+descripcion = "Reemplazar el texto de premiados con cada nombre en vez de agregarlo, de modo que queda solo el último."
+correcto = 'premiados += estudiante'
+errado = 'premiados = estudiante'
+
+[[errores]]
+paso = 7
+descripcion = "Poner la coma también antes del primer nombre."
+correcto = "        if premiados != \"\":\n            premiados += \", \""
+errado = '        premiados += ", "'
+
+[[errores]]
+paso = 8
+descripcion = "Decidir que no hay premiados cuando no hay visitantes, en vez de cuando no hay pasaportes completos."
+correcto = 'if completos == 0:'
+errado = 'if visitantes == 0:'
+
+[[casos]]
+entradas = ["ana", "fisica", "quimica", "fisica", "biologia", "robotica", "listo", "beto", "quimica", "quimica", "listo", "carla", "robotica", "listo", "fin"]
+salida = '''
+ana: 4 de 4
+beto: 1 de 4
+carla: 1 de 4
+Visitantes: 3
+Pasaportes completos: 1
+Premiados: ana
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Visitantes: 0
+Pasaportes completos: 0
+Premiados: ninguno
+'''
+
+[[casos]]
+entradas = ["leo", "robotica", "biologia", "fisica", "quimica", "listo", "mia", "quimica", "fisica", "biologia", "robotica", "listo", "fin"]
+salida = '''
+leo: 4 de 4
+mia: 4 de 4
+Visitantes: 2
+Pasaportes completos: 2
+Premiados: leo, mia
+'''
+
+[[casos]]
+entradas = ["sofi", "fisica", "Quimica", "quimica", "listo", "tomas", "arte", "biologia", "listo", "fin"]
+salida = '''
+Laboratorio desconocido: Quimica
+sofi: 2 de 4
+Laboratorio desconocido: arte
+tomas: 1 de 4
+Visitantes: 2
+Pasaportes completos: 0
+Premiados: ninguno
+'''
+
+[[casos]]
+entradas = ["ivan", "fisica", "quimica", "biologia", "robotica", "listo", "diego", "fisica", "fisica", "biologia", "listo", "eva", "robotica", "quimica", "biologia", "fisica", "listo", "fin"]
+salida = '''
+ivan: 4 de 4
+diego: 2 de 4
+eva: 4 de 4
+Visitantes: 3
+Pasaportes completos: 2
+Premiados: ivan, eva
+'''
+
+[[casos]]
+entradas = ["rosa", "listo", "fin"]
+salida = '''
+rosa: 0 de 4
+Visitantes: 1
+Pasaportes completos: 0
+Premiados: ninguno
+'''
+
+[[casos]]
+entradas = ["ana", "quimica", "quimica", "quimica", "quimica", "listo", "beto", "quimica", "fisica", "biologia", "robotica", "listo", "fin"]
+salida = '''
+ana: 1 de 4
+beto: 4 de 4
+Visitantes: 2
+Pasaportes completos: 1
+Premiados: beto
+'''
+
+[[casos]]
+entradas = ["zoe", "robotica", "biologia", "fisica", "quimica", "listo", "yan", "robotica", "biologia", "fisica", "quimica", "listo", "xime", "quimica", "listo", "fin"]
+salida = '''
+zoe: 4 de 4
+yan: 4 de 4
+xime: 1 de 4
+Visitantes: 3
+Pasaportes completos: 2
+Premiados: zoe, yan
+'''

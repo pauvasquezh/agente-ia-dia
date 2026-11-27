@@ -37,6 +37,7 @@ class Ejercicio:
     pasos: list[Paso]
     casos: list[Caso]
     errores: list[Error]
+    reservado: bool = False
 
     @property
     def componentes(self) -> set[str]:
@@ -58,6 +59,7 @@ def leer_ejercicio(archivo: Path) -> Ejercicio:
     return Ejercicio(**datos)
 
 
-def cargar_banco(carpeta: Path = CARPETA_BANCO) -> dict[str, Ejercicio]:
+def cargar_banco(carpeta: Path = CARPETA_BANCO, reservados: bool = False) -> dict[str, Ejercicio]:
+    """Los ejercicios del banco; los reservados solo si se piden."""
     ejercicios = [leer_ejercicio(archivo) for archivo in sorted(carpeta.glob("*.toml"))]
-    return {ejercicio.id: ejercicio for ejercicio in ejercicios}
+    return {ejercicio.id: ejercicio for ejercicio in ejercicios if reservados or not ejercicio.reservado}

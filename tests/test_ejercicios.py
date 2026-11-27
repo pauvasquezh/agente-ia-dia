@@ -3,7 +3,7 @@ import pytest
 from agente_ia_dia.entorno.ejecutor import ejecutar
 from agente_ia_dia.entorno.ejercicios import COMPONENTES, cargar_banco
 
-BANCO = cargar_banco()
+BANCO = cargar_banco(reservados=True)
 
 
 def test_el_banco_cubre_los_cuatro_componentes():

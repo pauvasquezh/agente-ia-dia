@@ -1,0 +1,173 @@
+id = "bitacora"
+titulo = "La bitácora de la flota"
+enunciado = '''
+Una empresa de reparto anota el odómetro de sus vehículos durante la jornada para saber cuántos kilómetros recorrió cada uno. Escribe un programa que pida la patente de un vehículo, luego su odómetro al salir y después las lecturas del odómetro de ese vehículo, de a una, hasta que se ingrese -1. Luego pide la patente del vehículo siguiente, y así hasta que en la patente se ingrese "fin". El programa no sabe de antemano cuántos vehículos ni cuántas lecturas habrá.
+
+Reglas:
+- Fin de las lecturas de un vehículo: el valor -1 indica que no hay más lecturas de ese vehículo. No es una lectura y no se procesa.
+- Lectura inválida: el odómetro no puede bajar. Si una lectura es menor que la última lectura válida del vehículo (o que el odómetro al salir, si aún no hay ninguna), el programa muestra "Lectura inválida: el odómetro no puede bajar" y la descarta. Una lectura igual a la anterior es válida.
+- Kilómetros de un vehículo: la última lectura válida menos el odómetro al salir. Si no tuvo lecturas válidas, recorrió 0 km.
+- Al terminar las lecturas de cada vehículo, el programa muestra su patente y sus kilómetros, por ejemplo "BBCL12: 350 km".
+- Mayor recorrido: el vehículo con más kilómetros; si hay empate, el primero de ellos.
+
+Al terminar, el programa muestra exactamente estas dos líneas. Si no se ingresó ningún vehículo, la segunda línea es "Sin lecturas".
+
+Vehículos: 3
+Mayor recorrido: FHRT45 (520 km)
+'''
+solucion = '''
+vehiculos = 0
+mayor_patente = ""
+mayor_km = 0
+
+patente = input("Patente (fin para terminar): ")
+while patente != "fin":
+    vehiculos += 1
+    primera = int(input("Odómetro al salir: "))
+    ultima = primera
+    lectura = int(input("Lectura del odómetro (-1 para terminar): "))
+    while lectura != -1:
+        if lectura < ultima:
+            print("Lectura inválida: el odómetro no puede bajar")
+        else:
+            ultima = lectura
+        lectura = int(input("Lectura del odómetro (-1 para terminar): "))
+    km = ultima - primera
+    print(f"{patente}: {km} km")
+    if vehiculos == 1 or km > mayor_km:
+        mayor_patente = patente
+        mayor_km = km
+    patente = input("Patente (fin para terminar): ")
+
+print(f"Vehículos: {vehiculos}")
+if vehiculos == 0:
+    print("Sin lecturas")
+else:
+    print(f"Mayor recorrido: {mayor_patente} ({mayor_km} km)")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero los vehículos y preparar la patente y los kilómetros del mayor recorrido." },
+    { componente = "ciclos", descripcion = "Pedir patentes hasta que llegue \"fin\", leyendo una antes del ciclo y otra al final de cada vuelta." },
+    { componente = "variables", descripcion = "Con cada vehículo, guardar el odómetro al salir y dejarlo también como última lectura válida." },
+    { componente = "ciclos", descripcion = "Leer las lecturas del vehículo hasta que llegue -1, sin procesar el -1." },
+    { componente = "condicionales", descripcion = "Descartar con su mensaje la lectura menor que la última válida y, si no, guardarla como última." },
+    { componente = "variables", descripcion = "Calcular los kilómetros del vehículo con la última lectura válida y el odómetro al salir, y mostrarlos." },
+    { componente = "condicionales", descripcion = "Recordar el mayor recorrido, tomando siempre el primer vehículo y quedándose con el primero si hay empate." },
+    { componente = "condicionales", descripcion = "Al final, si no hubo vehículos mostrar \"Sin lecturas\" en vez del mayor recorrido." },
+]
+
+[[errores]]
+paso = 3
+descripcion = "Partir la última lectura en 0 en vez del odómetro al salir."
+correcto = "ultima = primera"
+errado = "ultima = 0"
+
+[[errores]]
+paso = 5
+descripcion = "Comparar la lectura con el odómetro al salir en vez de la última lectura válida."
+correcto = "if lectura < ultima:"
+errado = "if lectura < primera:"
+
+[[errores]]
+paso = 5
+descripcion = "Guardar la lectura como última aunque sea inválida."
+correcto = "        else:\n            ultima = lectura"
+errado = "        ultima = lectura"
+
+[[errores]]
+paso = 6
+descripcion = "Calcular los kilómetros con la variable de la lectura, que al salir del ciclo vale -1."
+correcto = "km = ultima - primera"
+errado = "km = lectura - primera"
+
+[[errores]]
+paso = 7
+descripcion = "Comparar con >= el mayor recorrido, de modo que con empate queda el último vehículo."
+correcto = "km > mayor_km"
+errado = "km >= mayor_km"
+
+[[errores]]
+paso = 7
+descripcion = "No tomar siempre el primer vehículo, de modo que si todos recorren 0 km no queda ninguno como mayor."
+correcto = "if vehiculos == 1 or km > mayor_km:"
+errado = "if km > mayor_km:"
+
+[[errores]]
+paso = 8
+descripcion = "Escribir mal la condición de «sin vehículos», mostrando un mayor recorrido vacío."
+correcto = "if vehiculos == 0:"
+errado = "if vehiculos < 0:"
+
+[[casos]]
+entradas = ["BBCL12", "1000", "1200", "1350", "-1", "FHRT45", "5000", "5520", "-1", "KLPD33", "800", "-1", "fin"]
+salida = '''
+BBCL12: 350 km
+FHRT45: 520 km
+KLPD33: 0 km
+Vehículos: 3
+Mayor recorrido: FHRT45 (520 km)
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Vehículos: 0
+Sin lecturas
+'''
+
+[[casos]]
+entradas = ["JRVT21", "4000", "-1", "fin"]
+salida = '''
+JRVT21: 0 km
+Vehículos: 1
+Mayor recorrido: JRVT21 (0 km)
+'''
+
+[[casos]]
+entradas = ["GHKL10", "100", "250", "400", "-1", "PRST77", "50", "350", "-1", "fin"]
+salida = '''
+GHKL10: 300 km
+PRST77: 300 km
+Vehículos: 2
+Mayor recorrido: GHKL10 (300 km)
+'''
+
+[[casos]]
+entradas = ["BBCL12", "1000", "1300", "-1", "FHRT45", "500", "500", "620", "-1", "DDXZ90", "2000", "2300", "2100", "2400", "-1", "fin"]
+salida = '''
+BBCL12: 300 km
+FHRT45: 120 km
+Lectura inválida: el odómetro no puede bajar
+DDXZ90: 400 km
+Vehículos: 3
+Mayor recorrido: DDXZ90 (400 km)
+'''
+
+[[casos]]
+entradas = ["XXYY12", "500", "1100", "-1", "ZZWW34", "100", "800", "-1", "fin"]
+salida = '''
+XXYY12: 600 km
+ZZWW34: 700 km
+Vehículos: 2
+Mayor recorrido: ZZWW34 (700 km)
+'''
+
+[[casos]]
+entradas = ["AAAA11", "100", "90", "80", "250", "-1", "fin"]
+salida = '''
+Lectura inválida: el odómetro no puede bajar
+Lectura inválida: el odómetro no puede bajar
+AAAA11: 150 km
+Vehículos: 1
+Mayor recorrido: AAAA11 (150 km)
+'''
+
+[[casos]]
+entradas = ["MMNN55", "2000", "2300", "2100", "-1", "PPQQ66", "10", "110", "-1", "fin"]
+salida = '''
+Lectura inválida: el odómetro no puede bajar
+MMNN55: 300 km
+PPQQ66: 100 km
+Vehículos: 2
+Mayor recorrido: MMNN55 (300 km)
+'''

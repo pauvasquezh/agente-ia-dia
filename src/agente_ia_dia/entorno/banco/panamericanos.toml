@@ -1,0 +1,196 @@
+id = "panamericanos"
+titulo = "Camino a los Panamericanos"
+reservado = true
+enunciado = '''
+Una nadadora juvenil entrena para clasificar a los Juegos Panamericanos. En cada sesión nada varias series de 100 metros y su entrenador cronometra cada una. Al final, el entrenador quiere un resumen de la sesión y, sobre todo, saber cuántas veces la nadadora superó su propia marca del día. Escribe un programa que pida los tiempos de las series, en segundos, de a uno y en orden, hasta que se ingrese 0. El programa no sabe de antemano cuántas series habrá.
+
+Reglas:
+- Fin de la sesión: el valor 0 indica que no hay más series. No es un tiempo y no se procesa.
+- Tiempo inválido: un valor negativo. El programa muestra "Tiempo inválido", no lo cuenta como serie y sigue con el siguiente.
+- Primera serie: su tiempo es la marca inicial de la sesión y no cuenta como récord.
+- Récord de la sesión: el tiempo de la serie es estrictamente menor que el mejor tiempo registrado hasta ese momento. Igualar el mejor tiempo no es récord. Por cada récord el programa muestra en el momento el número de la serie (desde 1, contando solo las válidas) y el tiempo, por ejemplo "Serie 2: nuevo récord con 68 segundos".
+- Mejor tiempo: el menor tiempo de la sesión. Peor tiempo: el mayor.
+- Tiempo promedio: la suma de los tiempos dividida por la cantidad de series, con un decimal.
+
+Al terminar, si se nadó al menos una serie, el programa muestra exactamente estas cinco líneas. Si no hubo ninguna, muestra solo "Sin series registradas".
+
+Series nadadas: 4
+Mejor tiempo: 66
+Peor tiempo: 72
+Récords de la sesión: 2
+Tiempo promedio: 69.0
+'''
+solucion = '''
+series = 0
+records = 0
+suma = 0
+mejor = 0
+peor = 0
+
+tiempo = int(input("Tiempo de la serie (0 para terminar): "))
+while tiempo != 0:
+    if tiempo < 0:
+        print("Tiempo inválido")
+    else:
+        series += 1
+        suma += tiempo
+        if series == 1:
+            mejor = tiempo
+            peor = tiempo
+        elif tiempo < mejor:
+            records += 1
+            mejor = tiempo
+            print(f"Serie {series}: nuevo récord con {tiempo} segundos")
+        if tiempo > peor:
+            peor = tiempo
+    tiempo = int(input("Tiempo de la serie (0 para terminar): "))
+
+if series == 0:
+    print("Sin series registradas")
+else:
+    print(f"Series nadadas: {series}")
+    print(f"Mejor tiempo: {mejor}")
+    print(f"Peor tiempo: {peor}")
+    print(f"Récords de la sesión: {records}")
+    print(f"Tiempo promedio: {suma / series:.1f}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Dejar en cero el contador de series, los récords, la suma y los tiempos mejor y peor." },
+    { componente = "ciclos", descripcion = "Leer tiempos hasta que llegue 0, leyendo uno antes del ciclo y otro al final de cada vuelta, sin procesar el 0." },
+    { componente = "condicionales", descripcion = "Descartar los tiempos negativos con el mensaje \"Tiempo inválido\", sin contarlos como serie." },
+    { componente = "variables", descripcion = "Contar la serie válida y sumar su tiempo." },
+    { componente = "condicionales", descripcion = "Usar la primera serie como marca inicial del mejor y del peor tiempo, sin contarla como récord." },
+    { componente = "condicionales", descripcion = "Contar un récord solo si el tiempo es estrictamente menor que el mejor, actualizar el mejor y mostrar el mensaje." },
+    { componente = "condicionales", descripcion = "Actualizar el peor tiempo con cada serie válida." },
+    { componente = "condicionales", descripcion = "Si no hubo series, mostrar solo \"Sin series registradas\"." },
+    { componente = "variables", descripcion = "Calcular el promedio con un decimal y mostrar las cinco líneas del informe." },
+]
+
+[[errores]]
+paso = 2
+descripcion = "Tratar cualquier tiempo negativo como la señal de término."
+correcto = 'while tiempo != 0:'
+errado = 'while tiempo > 0:'
+
+[[errores]]
+paso = 3
+descripcion = "Contar el tiempo inválido como serie."
+correcto = 'print("Tiempo inválido")'
+errado = "print(\"Tiempo inválido\")\n        series += 1"
+
+[[errores]]
+paso = 5
+descripcion = "Preguntar por la primera serie con series == 0, olvidando que el contador ya se sumó, de modo que el mejor tiempo queda en 0."
+correcto = 'if series == 1:'
+errado = 'if series == 0:'
+
+[[errores]]
+paso = 6
+descripcion = "Contar como récord el tiempo que solo iguala al mejor."
+correcto = 'elif tiempo < mejor:'
+errado = 'elif tiempo <= mejor:'
+
+[[errores]]
+paso = 6
+descripcion = "Contar el récord sin actualizar el mejor tiempo."
+correcto = "            records += 1\n            mejor = tiempo"
+errado = "            records += 1"
+
+[[errores]]
+paso = 8
+descripcion = "Escribir mal la condición de «sin series», de modo que el promedio se divide por cero."
+correcto = 'if series == 0:'
+errado = 'if series < 0:'
+
+[[errores]]
+paso = 9
+descripcion = "Mostrar el promedio sin dejarlo en un decimal."
+correcto = 'suma / series:.1f'
+errado = 'suma / series'
+
+[[casos]]
+entradas = [70, 68, 72, 66, 0]
+salida = '''
+Serie 2: nuevo récord con 68 segundos
+Serie 4: nuevo récord con 66 segundos
+Series nadadas: 4
+Mejor tiempo: 66
+Peor tiempo: 72
+Récords de la sesión: 2
+Tiempo promedio: 69.0
+'''
+
+[[casos]]
+entradas = [65, 65, 68, 0]
+salida = '''
+Series nadadas: 3
+Mejor tiempo: 65
+Peor tiempo: 68
+Récords de la sesión: 0
+Tiempo promedio: 66.0
+'''
+
+[[casos]]
+entradas = [80, 76, 72, 68, 0]
+salida = '''
+Serie 2: nuevo récord con 76 segundos
+Serie 3: nuevo récord con 72 segundos
+Serie 4: nuevo récord con 68 segundos
+Series nadadas: 4
+Mejor tiempo: 68
+Peor tiempo: 80
+Récords de la sesión: 3
+Tiempo promedio: 74.0
+'''
+
+[[casos]]
+entradas = [90, 0]
+salida = '''
+Series nadadas: 1
+Mejor tiempo: 90
+Peor tiempo: 90
+Récords de la sesión: 0
+Tiempo promedio: 90.0
+'''
+
+[[casos]]
+entradas = [75, 73, 73, 71, 78, 0]
+salida = '''
+Serie 2: nuevo récord con 73 segundos
+Serie 4: nuevo récord con 71 segundos
+Series nadadas: 5
+Mejor tiempo: 71
+Peor tiempo: 78
+Récords de la sesión: 2
+Tiempo promedio: 74.0
+'''
+
+[[casos]]
+entradas = [-5, 70, 71, 71, 0]
+salida = '''
+Tiempo inválido
+Series nadadas: 3
+Mejor tiempo: 70
+Peor tiempo: 71
+Récords de la sesión: 0
+Tiempo promedio: 70.7
+'''
+
+[[casos]]
+entradas = [0]
+salida = '''
+Sin series registradas
+'''
+
+[[casos]]
+entradas = [72, -1, 70, -3, 0]
+salida = '''
+Tiempo inválido
+Serie 2: nuevo récord con 70 segundos
+Tiempo inválido
+Series nadadas: 2
+Mejor tiempo: 70
+Peor tiempo: 72
+Récords de la sesión: 1
+Tiempo promedio: 71.0
+'''

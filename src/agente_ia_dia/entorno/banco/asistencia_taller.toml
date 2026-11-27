@@ -1,0 +1,207 @@
+id = "asistencia_taller"
+titulo = "La asistencia del taller"
+enunciado = '''
+En un taller se pasa lista en cada sesión y cada estudiante queda con una marca: "P" (presente), "A" (ausente) o "J" (ausencia justificada). Escribe un programa que pida la cantidad de sesiones, insistiendo hasta recibir una válida, y la cantidad de estudiantes, y luego, para cada estudiante, la marca de cada sesión. Al final, el programa avisa quiénes están en riesgo por asistencia.
+
+El programa debe definir y usar dos funciones:
+- pedir_marca(sesion): pide la marca de esa sesión, insistiendo hasta recibir una válida, y la retorna en mayúscula y sin espacios.
+- porcentaje(presentes, sesiones): retorna el porcentaje de asistencia como entero. No muestra nada en pantalla.
+
+Reglas:
+- Cantidad de sesiones válida: un entero entre 1 y 20, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 20" y vuelve a pedirla.
+- Cantidad de estudiantes: no se valida.
+- Marca válida: "P", "A" o "J", sin importar los espacios al principio o al final ni si viene en minúscula. Si no lo es, el programa muestra "Marca inválida" y vuelve a pedirla.
+- Asistencia: las marcas "P" y "J" cuentan como asistencia; la "A" no.
+- Porcentaje: las sesiones con asistencia por 100, divididas en forma entera por la cantidad de sesiones (presentes * 100 // sesiones).
+- En riesgo: un porcentaje menor que 75.
+- Por cada estudiante el programa muestra su número (desde 1) y su porcentaje, por ejemplo "Estudiante 1: 80%", y si está en riesgo agrega ", en riesgo", por ejemplo "Estudiante 2: 50%, en riesgo".
+- Justificaciones: la cantidad total de marcas "J" de todo el curso.
+
+Después de las líneas de cada estudiante, el programa muestra exactamente estas tres líneas:
+
+En riesgo: 1
+Asistencia completa: 1
+Justificaciones: 2
+'''
+solucion = '''
+def pedir_marca(sesion):
+    marca = input(f"Sesión {sesion} (P, A o J): ").strip().upper()
+    while marca != "P" and marca != "A" and marca != "J":
+        print("Marca inválida")
+        marca = input(f"Sesión {sesion} (P, A o J): ").strip().upper()
+    return marca
+
+
+def porcentaje(presentes, sesiones):
+    return presentes * 100 // sesiones
+
+
+sesiones = int(input("Cantidad de sesiones: "))
+while sesiones < 1 or sesiones > 20:
+    print("Cantidad inválida: debe estar entre 1 y 20")
+    sesiones = int(input("Cantidad de sesiones: "))
+estudiantes = int(input("Cantidad de estudiantes: "))
+
+en_riesgo = 0
+completa = 0
+justificaciones = 0
+
+for numero in range(1, estudiantes + 1):
+    presentes = 0
+    for sesion in range(1, sesiones + 1):
+        marca = pedir_marca(sesion)
+        if marca == "P" or marca == "J":
+            presentes += 1
+        if marca == "J":
+            justificaciones += 1
+    asistencia = porcentaje(presentes, sesiones)
+    if asistencia < 75:
+        print(f"Estudiante {numero}: {asistencia}%, en riesgo")
+        en_riesgo += 1
+    else:
+        print(f"Estudiante {numero}: {asistencia}%")
+    if asistencia == 100:
+        completa += 1
+
+print(f"En riesgo: {en_riesgo}")
+print(f"Asistencia completa: {completa}")
+print(f"Justificaciones: {justificaciones}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir pedir_marca con su parámetro, de modo que retorne la marca ya limpia y en mayúscula." },
+    { componente = "ciclos", descripcion = "Dentro de pedir_marca, volver a pedir la marca mientras no sea \"P\", \"A\" ni \"J\"." },
+    { componente = "funciones", descripcion = "Definir porcentaje con sus dos parámetros, de modo que retorne el porcentaje entero." },
+    { componente = "ciclos", descripcion = "Pedir la cantidad de sesiones y volver a pedirla mientras no esté entre 1 y 20." },
+    { componente = "ciclos", descripcion = "Recorrer a cada estudiante y, dentro, cada sesión, reiniciando las asistencias de cada estudiante." },
+    { componente = "condicionales", descripcion = "Contar como asistencia las marcas \"P\" y \"J\", y sumar aparte las \"J\"." },
+    { componente = "funciones", descripcion = "Llamar a porcentaje con los argumentos en orden y guardar lo que retorna." },
+    { componente = "condicionales", descripcion = "Marcar en riesgo a quien tiene menos de 75% y contar a quien tiene 100%." },
+    { componente = "variables", descripcion = "Mostrar las tres líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Olvidar pasar a mayúscula la primera marca que se pide."
+correcto = "marca = input(f\"Sesión {sesion} (P, A o J): \").strip().upper()\n    while"
+errado = "marca = input(f\"Sesión {sesion} (P, A o J): \").strip()\n    while"
+
+[[errores]]
+paso = 2
+descripcion = "Unir con or las tres condiciones de la marca, de modo que toda marca se rechaza."
+correcto = 'while marca != "P" and marca != "A" and marca != "J":'
+errado = 'while marca != "P" or marca != "A" or marca != "J":'
+
+[[errores]]
+paso = 3
+descripcion = "Dividir antes de multiplicar por 100, de modo que la división entera deja casi todo en 0."
+correcto = 'return presentes * 100 // sesiones'
+errado = 'return presentes // sesiones * 100'
+
+[[errores]]
+paso = 4
+descripcion = "Unir con and las dos condiciones de la cantidad de sesiones, de modo que ninguna se rechaza."
+correcto = 'while sesiones < 1 or sesiones > 20:'
+errado = 'while sesiones < 1 and sesiones > 20:'
+
+[[errores]]
+paso = 5
+descripcion = "Dejar el contador de asistencias fuera del ciclo de estudiantes, de modo que no se reinicia."
+correcto = "justificaciones = 0\n\nfor numero in range(1, estudiantes + 1):\n    presentes = 0\n"
+errado = "justificaciones = 0\npresentes = 0\n\nfor numero in range(1, estudiantes + 1):\n"
+
+[[errores]]
+paso = 5
+descripcion = "Recorrer una sesión menos por cortar mal el range."
+correcto = 'range(1, sesiones + 1)'
+errado = 'range(1, sesiones)'
+
+[[errores]]
+paso = 6
+descripcion = "Contar como asistencia solo la marca \"P\", olvidando la justificada."
+correcto = 'if marca == "P" or marca == "J":'
+errado = 'if marca == "P":'
+
+[[errores]]
+paso = 7
+descripcion = "Llamar a porcentaje con los argumentos en el orden contrario."
+correcto = 'asistencia = porcentaje(presentes, sesiones)'
+errado = 'asistencia = porcentaje(sesiones, presentes)'
+
+[[errores]]
+paso = 8
+descripcion = "Marcar en riesgo a quien tiene exactamente 75%."
+correcto = 'if asistencia < 75:'
+errado = 'if asistencia <= 75:'
+
+[[casos]]
+entradas = [5, 2, "P", "P", "J", "P", "P", "P", "A", "J", "A", "P"]
+salida = '''
+Estudiante 1: 100%
+Estudiante 2: 60%, en riesgo
+En riesgo: 1
+Asistencia completa: 1
+Justificaciones: 2
+'''
+
+[[casos]]
+entradas = [0, 21, 4, 2, "P", "A", "P", "P", "P", "P", "P", "P"]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 20
+Cantidad inválida: debe estar entre 1 y 20
+Estudiante 1: 75%
+Estudiante 2: 100%
+En riesgo: 0
+Asistencia completa: 1
+Justificaciones: 0
+'''
+
+[[casos]]
+entradas = [3, 1, " p", "x", "a ", "J"]
+salida = '''
+Marca inválida
+Estudiante 1: 66%, en riesgo
+En riesgo: 1
+Asistencia completa: 0
+Justificaciones: 1
+'''
+
+[[casos]]
+entradas = [4, 3, "A", "A", "A", "A", "J", "J", "J", "J", "P", "a", "p", "P"]
+salida = '''
+Estudiante 1: 0%, en riesgo
+Estudiante 2: 100%
+Estudiante 3: 75%
+En riesgo: 1
+Asistencia completa: 1
+Justificaciones: 4
+'''
+
+[[casos]]
+entradas = [1, 2, "P", "A"]
+salida = '''
+Estudiante 1: 100%
+Estudiante 2: 0%, en riesgo
+En riesgo: 1
+Asistencia completa: 1
+Justificaciones: 0
+'''
+
+[[casos]]
+entradas = [8, 1, "P", "P", "P", "P", "P", "P", "A", "A"]
+salida = '''
+Estudiante 1: 75%
+En riesgo: 0
+Asistencia completa: 0
+Justificaciones: 0
+'''
+
+[[casos]]
+entradas = [6, 2, "P", "J", "A", "P", "P", "P", "pp", "P", "P", "P", "P", "P", "P"]
+salida = '''
+Estudiante 1: 83%
+Marca inválida
+Estudiante 2: 100%
+En riesgo: 0
+Asistencia completa: 1
+Justificaciones: 1
+'''

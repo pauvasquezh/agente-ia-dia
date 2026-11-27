@@ -1,0 +1,257 @@
+id = "multa_velocidad"
+titulo = "La multa por exceso de velocidad"
+reservado = true
+enunciado = '''
+Carabineros hace controles de velocidad en distintas vías de la comuna y necesita calcular la multa de cada conductor. Escribe un programa que procese varios controles, uno tras otro. Por cada control pide el límite de velocidad de la vía (km/h), la velocidad medida (km/h) y si la vía es zona escolar ("si" o "no"). Los controles terminan cuando se ingresa 0 como límite; en ese caso no se pide nada más. El programa no sabe de antemano cuántos controles habrá.
+
+El programa debe definir y usar dos funciones:
+- multa_base(exceso): recibe el exceso en km/h y retorna la multa según la tabla, sin considerar la zona escolar (0 si no hay infracción). No muestra nada en pantalla.
+- multa_con_zona(multa, zona): recibe una multa y la respuesta "si" o "no" de zona escolar, y retorna la multa duplicada si es zona escolar o la misma multa si no lo es. No muestra nada en pantalla.
+
+Reglas:
+- Exceso: velocidad medida menos límite.
+- Exceso de 0 km/h o menos: no hay infracción. El programa muestra solo "Sin infracción".
+- Exceso de 1 a 10 km/h: multa de $50,000.
+- Exceso de 11 a 20 km/h: multa de $100,000.
+- Exceso de más de 20 km/h: multa de $200,000 y además licencia retenida.
+- Zona escolar: la multa, cualquiera sea, se duplica. La licencia se retiene solo por el exceso de más de 20 km/h, no por el monto de la multa.
+- Respuesta de zona escolar válida: exactamente "si" o "no", en minúsculas. Si no lo es, el programa muestra "Respuesta inválida: ingresa si o no" y vuelve a preguntar.
+- Cuando hay infracción, el programa muestra, en este orden, "Exceso: " con el exceso y " km/h", "Multa: $" con la multa con separador de miles y, si corresponde, "Licencia retenida".
+
+Por ejemplo, con los controles (50, 58, no), (60, 75, si) y (50, 72, no), el programa muestra exactamente:
+
+Exceso: 8 km/h
+Multa: $50,000
+Exceso: 15 km/h
+Multa: $200,000
+Exceso: 22 km/h
+Multa: $200,000
+Licencia retenida
+Controles: 3
+Infracciones: 3
+Licencias retenidas: 1
+Total en multas: $450,000
+'''
+solucion = '''
+def multa_base(exceso):
+    if exceso <= 0:
+        return 0
+    elif exceso <= 10:
+        return 50000
+    elif exceso <= 20:
+        return 100000
+    else:
+        return 200000
+
+
+def multa_con_zona(multa, zona):
+    if zona == "si":
+        return multa * 2
+    else:
+        return multa
+
+
+controles = 0
+infracciones = 0
+retenidas = 0
+total = 0
+
+limite = int(input("Límite de la vía (0 para terminar): "))
+while limite != 0:
+    medida = int(input("Velocidad medida: "))
+    zona = input("¿Zona escolar? (si/no): ")
+    while zona != "si" and zona != "no":
+        print("Respuesta inválida: ingresa si o no")
+        zona = input("¿Zona escolar? (si/no): ")
+    controles += 1
+    exceso = medida - limite
+    multa = multa_con_zona(multa_base(exceso), zona)
+    if multa == 0:
+        print("Sin infracción")
+    else:
+        infracciones += 1
+        total += multa
+        print(f"Exceso: {exceso} km/h")
+        print(f"Multa: ${multa:,}")
+        if exceso > 20:
+            retenidas += 1
+            print("Licencia retenida")
+    limite = int(input("Límite de la vía (0 para terminar): "))
+
+print(f"Controles: {controles}")
+print(f"Infracciones: {infracciones}")
+print(f"Licencias retenidas: {retenidas}")
+print(f"Total en multas: ${total:,}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir multa_base con el exceso como parámetro, de modo que retorne la multa de la tabla, o 0 sin infracción, en vez de mostrarla." },
+    { componente = "condicionales", descripcion = "Dentro de multa_base, separar los tramos de modo que los excesos de exactamente 10 y 20 caigan en el tramo menor." },
+    { componente = "funciones", descripcion = "Definir multa_con_zona con la multa y la zona como parámetros, de modo que retorne la multa duplicada solo si la zona es \"si\"." },
+    { componente = "ciclos", descripcion = "Leer controles hasta que el límite sea 0, leyendo el límite antes del ciclo y al final de cada vuelta." },
+    { componente = "ciclos", descripcion = "Volver a preguntar por la zona escolar mientras la respuesta no sea \"si\" ni \"no\"." },
+    { componente = "funciones", descripcion = "Calcular el exceso y obtener la multa llamando a multa_base y pasando lo que retorna a multa_con_zona." },
+    { componente = "condicionales", descripcion = "Mostrar \"Sin infracción\" o el exceso y la multa, y retener la licencia solo cuando el exceso supera 20 km/h." },
+    { componente = "variables", descripcion = "Contar controles, infracciones y licencias, acumular las multas y mostrar las cuatro líneas finales con separador de miles." },
+]
+
+[[errores]]
+paso = 2
+descripcion = "Dejar el exceso de exactamente 10 en el tramo de $100,000."
+correcto = 'elif exceso <= 10:'
+errado = 'elif exceso < 10:'
+
+[[errores]]
+paso = 2
+descripcion = "Dejar el exceso de exactamente 20 en el tramo de $200,000."
+correcto = 'elif exceso <= 20:'
+errado = 'elif exceso < 20:'
+
+[[errores]]
+paso = 3
+descripcion = "Mostrar la multa duplicada dentro de multa_con_zona en vez de retornarla."
+correcto = 'return multa * 2'
+errado = 'print(multa * 2)'
+
+[[errores]]
+paso = 3
+descripcion = "Comparar la zona con \"Si\" en mayúscula, de modo que la multa nunca se duplica."
+correcto = 'if zona == "si":'
+errado = 'if zona == "Si":'
+
+[[errores]]
+paso = 5
+descripcion = "Unir con or las dos condiciones de la respuesta, de modo que toda respuesta se rechaza."
+correcto = 'while zona != "si" and zona != "no":'
+errado = 'while zona != "si" or zona != "no":'
+
+[[errores]]
+paso = 6
+descripcion = "Olvidar aplicar la zona escolar: usar solo la multa de la tabla."
+correcto = 'multa = multa_con_zona(multa_base(exceso), zona)'
+errado = 'multa = multa_base(exceso)'
+
+[[errores]]
+paso = 7
+descripcion = "Retener la licencia según el monto de la multa en vez del exceso, de modo que la zona escolar también la retiene."
+correcto = 'if exceso > 20:'
+errado = 'if multa >= 200000:'
+
+[[errores]]
+paso = 8
+descripcion = "Reemplazar el total con cada multa en vez de acumularla."
+correcto = 'total += multa'
+errado = 'total = multa'
+
+[[casos]]
+entradas = ["50", "50", "no", "50", "58", "no", "60", "80", "no", "50", "72", "no", "60", "75", "si", "50", "71", "si", "0"]
+salida = '''
+Sin infracción
+Exceso: 8 km/h
+Multa: $50,000
+Exceso: 20 km/h
+Multa: $100,000
+Exceso: 22 km/h
+Multa: $200,000
+Licencia retenida
+Exceso: 15 km/h
+Multa: $200,000
+Exceso: 21 km/h
+Multa: $400,000
+Licencia retenida
+Controles: 6
+Infracciones: 5
+Licencias retenidas: 2
+Total en multas: $950,000
+'''
+
+[[casos]]
+entradas = ["50", "58", "no", "60", "75", "si", "50", "72", "no", "0"]
+salida = '''
+Exceso: 8 km/h
+Multa: $50,000
+Exceso: 15 km/h
+Multa: $200,000
+Exceso: 22 km/h
+Multa: $200,000
+Licencia retenida
+Controles: 3
+Infracciones: 3
+Licencias retenidas: 1
+Total en multas: $450,000
+'''
+
+[[casos]]
+entradas = ["0"]
+salida = '''
+Controles: 0
+Infracciones: 0
+Licencias retenidas: 0
+Total en multas: $0
+'''
+
+[[casos]]
+entradas = ["50", "60", "no", "50", "61", "no", "50", "70", "no", "50", "71", "no", "0"]
+salida = '''
+Exceso: 10 km/h
+Multa: $50,000
+Exceso: 11 km/h
+Multa: $100,000
+Exceso: 20 km/h
+Multa: $100,000
+Exceso: 21 km/h
+Multa: $200,000
+Licencia retenida
+Controles: 4
+Infracciones: 4
+Licencias retenidas: 1
+Total en multas: $450,000
+'''
+
+[[casos]]
+entradas = ["60", "70", "Si", "SI", "si", "0"]
+salida = '''
+Respuesta inválida: ingresa si o no
+Respuesta inválida: ingresa si o no
+Exceso: 10 km/h
+Multa: $100,000
+Controles: 1
+Infracciones: 1
+Licencias retenidas: 0
+Total en multas: $100,000
+'''
+
+[[casos]]
+entradas = ["60", "40", "si", "100", "115", "talvez", "no", "0"]
+salida = '''
+Sin infracción
+Respuesta inválida: ingresa si o no
+Exceso: 15 km/h
+Multa: $100,000
+Controles: 2
+Infracciones: 1
+Licencias retenidas: 0
+Total en multas: $100,000
+'''
+
+[[casos]]
+entradas = ["30", "60", "si", "0"]
+salida = '''
+Exceso: 30 km/h
+Multa: $400,000
+Licencia retenida
+Controles: 1
+Infracciones: 1
+Licencias retenidas: 1
+Total en multas: $400,000
+'''
+
+[[casos]]
+entradas = ["120", "121", "no", "0"]
+salida = '''
+Exceso: 1 km/h
+Multa: $50,000
+Controles: 1
+Infracciones: 1
+Licencias retenidas: 0
+Total en multas: $50,000
+'''

@@ -1,0 +1,201 @@
+id = "campeonato"
+titulo = "La final del campeonato"
+enunciado = '''
+Es la final del campeonato escolar de básquetbol y el colegio la transmite por streaming. El equipo de la transmisión quiere mostrar estadísticas en pantalla: cuántas veces cambió el equipo que iba ganando, cuál fue la ventaja más grande y cuántos minutos estuvieron empatados. Escribe un programa que pida la cantidad de registros del partido, insistiendo hasta recibir una válida, y luego, para cada minuto, los puntos que anotó el equipo local y los que anotó el visitante en ese minuto. Al comenzar, el marcador va 0 a 0 y no hay líder.
+
+El programa debe definir y usar una función:
+- nuevo_lider(local, visita, lider_anterior): recibe el marcador acumulado de cada equipo y el líder que iba ganando antes ("local", "visita" o "ninguno"). Retorna "local" si el local va ganando, "visita" si va ganando la visita, y lider_anterior si están empatados. No muestra nada en pantalla.
+
+Reglas:
+- Cantidad válida: un entero entre 1 y 40, ambos incluidos. Si no lo es, el programa muestra "Cantidad inválida: debe estar entre 1 y 40" y vuelve a pedirla.
+- Puntos de un minuto: enteros de 0 o más. No se validan.
+- Líder: después de sumar los puntos del minuto al marcador acumulado, el líder es el equipo que va ganando. Si el marcador queda igualado, el líder anterior se conserva.
+- Cambio de líder: se cuenta cuando el líder del minuto es distinto del que había antes. La primera vez que un equipo se pone en ventaja también cuenta.
+- Empate: cada minuto que termina con el marcador acumulado igualado cuenta como un minuto empatado.
+- Ventaja: la diferencia, siempre positiva, entre los dos marcadores acumulados después de cada minuto. Se informa la más grande del partido.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Puntos del local: 7
+Puntos de la visita: 3
+Cambios de líder: 1
+Ventaja máxima: 4
+Minutos empatados: 0
+'''
+solucion = '''
+def nuevo_lider(local, visita, lider_anterior):
+    if local > visita:
+        return "local"
+    elif visita > local:
+        return "visita"
+    else:
+        return lider_anterior
+
+
+registros = int(input("Cantidad de registros: "))
+while registros < 1 or registros > 40:
+    print("Cantidad inválida: debe estar entre 1 y 40")
+    registros = int(input("Cantidad de registros: "))
+
+local = 0
+visita = 0
+lider = "ninguno"
+cambios = 0
+ventaja_maxima = 0
+empates = 0
+
+for minuto in range(1, registros + 1):
+    puntos_local = int(input(f"Minuto {minuto}, puntos del local: "))
+    puntos_visita = int(input(f"Minuto {minuto}, puntos de la visita: "))
+    local += puntos_local
+    visita += puntos_visita
+    lider_minuto = nuevo_lider(local, visita, lider)
+    if lider_minuto != lider:
+        cambios += 1
+        lider = lider_minuto
+    if local == visita:
+        empates += 1
+    if local > visita:
+        ventaja = local - visita
+    else:
+        ventaja = visita - local
+    if ventaja > ventaja_maxima:
+        ventaja_maxima = ventaja
+
+print(f"Puntos del local: {local}")
+print(f"Puntos de la visita: {visita}")
+print(f"Cambios de líder: {cambios}")
+print(f"Ventaja máxima: {ventaja_maxima}")
+print(f"Minutos empatados: {empates}")
+'''
+pasos = [
+    { componente = "funciones", descripcion = "Definir nuevo_lider con sus tres parámetros, de modo que retorne el líder en vez de mostrarlo." },
+    { componente = "condicionales", descripcion = "Dentro de nuevo_lider, retornar el equipo que va ganando y, si hay empate, el líder anterior." },
+    { componente = "ciclos", descripcion = "Pedir la cantidad de registros y volver a pedirla mientras no esté entre 1 y 40." },
+    { componente = "variables", descripcion = "Partir el marcador en 0 a 0, el líder en \"ninguno\" y los contadores y la ventaja máxima en cero." },
+    { componente = "ciclos", descripcion = "Pedir los puntos de cada minuto con un for y sumarlos al marcador acumulado de cada equipo." },
+    { componente = "funciones", descripcion = "Con cada minuto, llamar a nuevo_lider con el marcador acumulado y el líder anterior, y usar lo que retorna." },
+    { componente = "condicionales", descripcion = "Si el líder del minuto es distinto del anterior, contar un cambio y guardar el nuevo líder." },
+    { componente = "condicionales", descripcion = "Contar los minutos con el marcador acumulado empatado y actualizar la ventaja máxima con la diferencia positiva." },
+    { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Mostrar el líder dentro de nuevo_lider en vez de retornarlo."
+correcto = 'return "local"'
+errado = 'print("local")'
+
+[[errores]]
+paso = 2
+descripcion = "Tratar el empate como un líder nuevo, de modo que cada empate cuenta como cambio."
+correcto = 'return lider_anterior'
+errado = 'return "empate"'
+
+[[errores]]
+paso = 3
+descripcion = "Unir con and las dos condiciones de la cantidad, de modo que ninguna se rechaza."
+correcto = 'while registros < 1 or registros > 40:'
+errado = 'while registros < 1 and registros > 40:'
+
+[[errores]]
+paso = 5
+descripcion = "Reemplazar el marcador del local con los puntos del minuto en vez de acumularlos."
+correcto = 'local += puntos_local'
+errado = 'local = puntos_local'
+
+[[errores]]
+paso = 7
+descripcion = "No contar como cambio la primera vez que un equipo se pone en ventaja."
+correcto = "        cambios += 1\n        lider = lider_minuto"
+errado = "        if lider != \"ninguno\":\n            cambios += 1\n        lider = lider_minuto"
+
+[[errores]]
+paso = 7
+descripcion = "Contar el cambio sin guardar el nuevo líder."
+correcto = "        lider = lider_minuto\n"
+errado = ""
+
+[[errores]]
+paso = 8
+descripcion = "Contar el empate con los puntos del minuto en vez del marcador acumulado."
+correcto = 'if local == visita:'
+errado = 'if puntos_local == puntos_visita:'
+
+[[errores]]
+paso = 8
+descripcion = "Calcular la ventaja como local menos visita, sin dejarla positiva."
+correcto = "    if local > visita:\n        ventaja = local - visita\n    else:\n        ventaja = visita - local"
+errado = "    ventaja = local - visita"
+
+[[casos]]
+entradas = [3, 2, 0, 2, 2, 3, 1]
+salida = '''
+Puntos del local: 7
+Puntos de la visita: 3
+Cambios de líder: 1
+Ventaja máxima: 4
+Minutos empatados: 0
+'''
+
+[[casos]]
+entradas = [3, 0, 2, 5, 0, 0, 1]
+salida = '''
+Puntos del local: 5
+Puntos de la visita: 3
+Cambios de líder: 2
+Ventaja máxima: 3
+Minutos empatados: 0
+'''
+
+[[casos]]
+entradas = [3, 3, 0, 0, 3, 2, 0]
+salida = '''
+Puntos del local: 5
+Puntos de la visita: 3
+Cambios de líder: 1
+Ventaja máxima: 3
+Minutos empatados: 1
+'''
+
+[[casos]]
+entradas = [1, 0, 0]
+salida = '''
+Puntos del local: 0
+Puntos de la visita: 0
+Cambios de líder: 0
+Ventaja máxima: 0
+Minutos empatados: 1
+'''
+
+[[casos]]
+entradas = [5, 0, 3, 3, 0, 2, 0, 0, 2, 0, 1]
+salida = '''
+Puntos del local: 5
+Puntos de la visita: 6
+Cambios de líder: 3
+Ventaja máxima: 3
+Minutos empatados: 2
+'''
+
+[[casos]]
+entradas = [0, 41, 2, 0, 4, 0, 1]
+salida = '''
+Cantidad inválida: debe estar entre 1 y 40
+Cantidad inválida: debe estar entre 1 y 40
+Puntos del local: 0
+Puntos de la visita: 5
+Cambios de líder: 1
+Ventaja máxima: 5
+Minutos empatados: 0
+'''
+
+[[casos]]
+entradas = [4, 2, 2, 3, 0, 0, 3, 0, 1]
+salida = '''
+Puntos del local: 5
+Puntos de la visita: 6
+Cambios de líder: 2
+Ventaja máxima: 3
+Minutos empatados: 2
+'''

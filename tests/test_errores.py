@@ -4,7 +4,7 @@ from agente_ia_dia.entorno.alteraciones import alteraciones
 from agente_ia_dia.entorno.ejecutor import ejecutar
 from agente_ia_dia.entorno.ejercicios import COMPONENTES, cargar_banco
 
-BANCO = cargar_banco()
+BANCO = cargar_banco(reservados=True)
 
 
 @pytest.mark.parametrize("ejercicio", BANCO.values(), ids=BANCO.keys())

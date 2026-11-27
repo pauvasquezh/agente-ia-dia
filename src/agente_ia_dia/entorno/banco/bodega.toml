@@ -1,0 +1,202 @@
+id = "bodega"
+titulo = "La bodega solidaria"
+enunciado = '''
+Un banco de alimentos administra una bodega que recibe donaciones y entrega cajas de mercadería a organizaciones sociales. La bodega comienza el día con 80 cajas. Escribe un programa que pida, de a uno y en orden, los movimientos del día: primero el tipo ("ingreso", "retiro" o "fin") y, si es ingreso o retiro, la cantidad de cajas. El programa no sabe de antemano cuántos movimientos habrá.
+
+Reglas:
+- Fin del día: el tipo "fin" indica que no hay más movimientos. No se pide cantidad.
+- Tipo inválido: cualquier otro texto. El programa muestra "Tipo inválido: ingresa ingreso, retiro o fin", no pide cantidad y sigue con el siguiente movimiento.
+- Ingreso: las cajas se suman al stock.
+- Retiro con stock suficiente: la cantidad no supera el stock; las cajas se descuentan.
+- Retiro con stock insuficiente: la cantidad supera el stock. El retiro se rechaza completo, el stock no cambia y el programa muestra "Retiro rechazado: stock insuficiente".
+- Aviso de reposición: si después de un ingreso o retiro el stock queda bajo 20 cajas, el programa muestra "Aviso de reposición a la central".
+- Avisos repetidos: mientras el stock siga bajo 20 no se vuelve a avisar. Solo se avisa de nuevo si el stock primero llegó a 20 o más y después volvió a caer bajo 20.
+
+Al terminar, el programa muestra exactamente estas cinco líneas:
+
+Stock final: 40
+Cajas ingresadas: 10
+Cajas retiradas: 50
+Retiros rechazados: 0
+Avisos de reposición: 0
+'''
+solucion = '''
+stock = 80
+ingresadas = 0
+retiradas = 0
+rechazados = 0
+avisos = 0
+avisado = False
+
+tipo = input("Tipo de movimiento (ingreso/retiro/fin): ")
+while tipo != "fin":
+    if tipo != "ingreso" and tipo != "retiro":
+        print("Tipo inválido: ingresa ingreso, retiro o fin")
+    else:
+        cantidad = int(input("Cantidad de cajas: "))
+        if tipo == "ingreso":
+            stock += cantidad
+            ingresadas += cantidad
+        elif cantidad <= stock:
+            stock -= cantidad
+            retiradas += cantidad
+        else:
+            rechazados += 1
+            print("Retiro rechazado: stock insuficiente")
+        if stock < 20 and not avisado:
+            avisos += 1
+            avisado = True
+            print("Aviso de reposición a la central")
+        elif stock >= 20:
+            avisado = False
+    tipo = input("Tipo de movimiento (ingreso/retiro/fin): ")
+
+print(f"Stock final: {stock}")
+print(f"Cajas ingresadas: {ingresadas}")
+print(f"Cajas retiradas: {retiradas}")
+print(f"Retiros rechazados: {rechazados}")
+print(f"Avisos de reposición: {avisos}")
+'''
+pasos = [
+    { componente = "variables", descripcion = "Partir el stock en 80, dejar en cero los totales y contadores, y marcar que aún no se ha avisado." },
+    { componente = "ciclos", descripcion = "Leer movimientos hasta que llegue \"fin\", leyendo uno antes del ciclo y otro al final de cada vuelta." },
+    { componente = "condicionales", descripcion = "Descartar los tipos que no son \"ingreso\" ni \"retiro\" con su mensaje, sin pedir cantidad." },
+    { componente = "condicionales", descripcion = "Sumar los ingresos y descontar los retiros solo si la cantidad no supera el stock." },
+    { componente = "condicionales", descripcion = "Rechazar completo el retiro que supera el stock, contarlo y mostrar su mensaje." },
+    { componente = "condicionales", descripcion = "Avisar cuando el stock queda bajo 20 y todavía no se había avisado, y recordar que ya se avisó." },
+    { componente = "condicionales", descripcion = "Volver a habilitar el aviso cuando el stock llega a 20 o más." },
+    { componente = "variables", descripcion = "Mostrar las cinco líneas del informe final." },
+]
+
+[[errores]]
+paso = 1
+descripcion = "Partir el stock en 0 en vez de 80."
+correcto = 'stock = 80'
+errado = 'stock = 0'
+
+[[errores]]
+paso = 3
+descripcion = "Unir con or las dos condiciones del tipo inválido, de modo que todo movimiento se rechaza."
+correcto = 'if tipo != "ingreso" and tipo != "retiro":'
+errado = 'if tipo != "ingreso" or tipo != "retiro":'
+
+[[errores]]
+paso = 4
+descripcion = "Rechazar el retiro que se lleva justo todo el stock."
+correcto = 'elif cantidad <= stock:'
+errado = 'elif cantidad < stock:'
+
+[[errores]]
+paso = 5
+descripcion = "Descontar del stock el retiro rechazado."
+correcto = "            rechazados += 1"
+errado = "            rechazados += 1\n            stock -= cantidad"
+
+[[errores]]
+paso = 6
+descripcion = "Avisar también cuando el stock queda justo en 20."
+correcto = 'if stock < 20 and not avisado:'
+errado = 'if stock <= 20 and not avisado:'
+
+[[errores]]
+paso = 6
+descripcion = "Avisar en cada movimiento con stock bajo 20, sin evitar los avisos repetidos."
+correcto = 'if stock < 20 and not avisado:'
+errado = 'if stock < 20:'
+
+[[errores]]
+paso = 7
+descripcion = "No volver a habilitar el aviso cuando el stock se recupera."
+correcto = "        elif stock >= 20:\n            avisado = False\n"
+errado = ""
+
+[[casos]]
+entradas = ["retiro", 30, "ingreso", 10, "retiro", 20, "fin"]
+salida = '''
+Stock final: 40
+Cajas ingresadas: 10
+Cajas retiradas: 50
+Retiros rechazados: 0
+Avisos de reposición: 0
+'''
+
+[[casos]]
+entradas = ["retiro", 60, "retiro", 30, "ingreso", 15, "fin"]
+salida = '''
+Retiro rechazado: stock insuficiente
+Stock final: 35
+Cajas ingresadas: 15
+Cajas retiradas: 60
+Retiros rechazados: 1
+Avisos de reposición: 0
+'''
+
+[[casos]]
+entradas = ["retiro", 65, "retiro", 5, "retiro", 5, "fin"]
+salida = '''
+Aviso de reposición a la central
+Stock final: 5
+Cajas ingresadas: 0
+Cajas retiradas: 75
+Retiros rechazados: 0
+Avisos de reposición: 1
+'''
+
+[[casos]]
+entradas = ["retiro", 70, "ingreso", 30, "retiro", 25, "fin"]
+salida = '''
+Aviso de reposición a la central
+Aviso de reposición a la central
+Stock final: 15
+Cajas ingresadas: 30
+Cajas retiradas: 95
+Retiros rechazados: 0
+Avisos de reposición: 2
+'''
+
+[[casos]]
+entradas = ["retiro", 75, "retiro", 10, "ingreso", 20, "retiro", 6, "fin"]
+salida = '''
+Aviso de reposición a la central
+Retiro rechazado: stock insuficiente
+Aviso de reposición a la central
+Stock final: 19
+Cajas ingresadas: 20
+Cajas retiradas: 81
+Retiros rechazados: 1
+Avisos de reposición: 2
+'''
+
+[[casos]]
+entradas = ["donacion", "retiro", 80, "fin"]
+salida = '''
+Tipo inválido: ingresa ingreso, retiro o fin
+Aviso de reposición a la central
+Stock final: 0
+Cajas ingresadas: 0
+Cajas retiradas: 80
+Retiros rechazados: 0
+Avisos de reposición: 1
+'''
+
+[[casos]]
+entradas = ["fin"]
+salida = '''
+Stock final: 80
+Cajas ingresadas: 0
+Cajas retiradas: 0
+Retiros rechazados: 0
+Avisos de reposición: 0
+'''
+
+[[casos]]
+entradas = ["ingreso", 5, "Retiro", "retiro", 90, "fin"]
+salida = '''
+Tipo inválido: ingresa ingreso, retiro o fin
+Retiro rechazado: stock insuficiente
+Stock final: 85
+Cajas ingresadas: 5
+Cajas retiradas: 0
+Retiros rechazados: 1
+Avisos de reposición: 0
+'''
