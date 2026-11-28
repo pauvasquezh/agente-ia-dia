@@ -225,6 +225,18 @@ python -m agente_ia_dia.experimento figuras        # figuras a partir de las tra
 
 Las trazas quedan en `trazas/<etapa>/` y las tablas en `resultados/<etapa>/resumen.md`; las figuras, en `resultados/figuras/`. `sensibilidad` usa las trazas de `desarrollo` como base, y `figuras` necesita las tres etapas. Los episodios son deterministas: con la misma semilla se repite la misma traza. Las trazas de todos los episodios reportados están adjuntas a la versión v1.0 en GitHub (`trazas_v1.0.zip`), junto con las tablas, las figuras y el conjunto de pistas de H3 (`resultados_v1.0.zip`).
 
+## Demostración
+
+`python -m agente_ia_dia.demo` corre el agente y muestra, en cada intento fallido, lo que percibe, el diagnóstico, la creencia, las reglas activadas, las ayudas prohibidas, el plan y la ayuda que decide.
+
+```bash
+python -m agente_ia_dia.demo --perfil alto --semilla 285          # episodio completo
+python -m agente_ia_dia.demo --ejercicio cajero --sin-avance      # un ejercicio, con un estudiante que no corrige nada
+python -m agente_ia_dia.demo --ejercicio cajero --redactar --pausa
+```
+
+Con `--redactar`, Claude escribe cada pregunta o pista y el verificador la revisa (necesita `ANTHROPIC_API_KEY`). Con `--pausa` espera Enter después de cada decisión.
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.
