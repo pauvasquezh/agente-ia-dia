@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agente-ia-dia"
-version = "0.1.0"
+version = "1.0.0"
 description = "Agente racional que regula la ayuda de la IA generativa en cursos de programación inicial"
 requires-python = ">=3.11"
 dependencies = ["up-fast-downward==1.0.0"]
@@ -12,7 +12,7 @@ dependencies = ["up-fast-downward==1.0.0"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "openpyxl>=3.1"]
 llm = ["anthropic>=2.14", "openpyxl>=3.1"]
-experimento = ["scipy>=1.11"]
+experimento = ["scipy>=1.11", "matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

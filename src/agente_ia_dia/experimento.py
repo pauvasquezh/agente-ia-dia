@@ -9,10 +9,12 @@ from pathlib import Path
 from .agente.agente_planificador import AgentePlanificador
 from .agente.agente_reglas import AgenteReglas
 from .entorno import estudiante
-from .entorno.episodio import EJERCICIOS_DE_PRACTICA, SEMILLAS_DE_DESARROLLO, episodio
+from .entorno.episodio import EJERCICIOS_DE_PRACTICA, SEMILLAS_DE_DESARROLLO, SEMILLAS_RESERVADAS, episodio
 from .lineas_base import AYUDAS, aleatoria, escalera, pipeline_fijo
 from .trazas import guardar, leer
 
+TRAZAS = Path("trazas")
+RESULTADOS = Path("resultados")
 PERFILES = ("bajo", "medio", "alto")
 CONDICIONES = {
     "agente": lambda semilla: AgentePlanificador(),
@@ -27,6 +29,8 @@ HIPOTESIS = [("H1", "pipeline_fijo"), ("H2", "escalera"), ("H2", "escalera_ritmo
 MEJORA_H1 = 1.3
 MARGEN_DE_ABANDONO = 0.05
 NIVEL = 0.05
+CONDICIONES_DE_SENSIBILIDAD = ("agente", "pipeline_fijo", "escalera", "escalera_ritmo2")
+SEMILLAS_DE_SENSIBILIDAD = range(1, 101)
 SENSIBILIDAD = {
     "dependencia_0": {"DEPENDENCIA": 0.0},
     "dependencia_0.10": {"DEPENDENCIA": 0.10},
@@ -114,9 +118,24 @@ def comparar(agente: list[dict], rival: list[dict], perfil: str) -> dict:
     }
 
 
-def informe(carpeta) -> str:
+def cargar(carpeta, semillas=None) -> dict[str, list[dict]]:
+    """Trazas por condición, opcionalmente solo de algunas semillas."""
+    rutas = {c: Path(carpeta) / f"{c}.jsonl" for c in CONDICIONES}
+    return {c: [r for r in leer(ruta) if semillas is None or r["semilla"] in semillas] for c, ruta in rutas.items() if ruta.exists()}
+
+
+def pruebas(trazas: dict[str, list[dict]]) -> list[tuple[str, str, dict]]:
+    """H1 y H2 en cada perfil, con los valores p ajustados por Holm y si se cumple cada una."""
+    resultado = [(h, rival, comparar(trazas["agente"], trazas[rival], perfil)) for h, rival in HIPOTESIS for perfil in PERFILES]
+    for (h, _, c), p in zip(resultado, holm([c["p"] for _, _, c in resultado])):
+        c["p_holm"] = p
+        c["cumple"] = p < NIVEL and (c["razon"] >= MEJORA_H1 if h == "H1" else c["intervalo_deja"][1] <= MARGEN_DE_ABANDONO)
+    return resultado
+
+
+def informe(carpeta, semillas=None) -> str:
     """Tablas en Markdown: medidas por condición y perfil, y las pruebas de H1 y H2."""
-    trazas = {c: leer(Path(carpeta) / f"{c}.jsonl") for c in CONDICIONES if (Path(carpeta) / f"{c}.jsonl").exists()}
+    trazas = cargar(carpeta, semillas)
     lineas = ["| Condición | Perfil | Postprueba | Deja la unidad | Ejercicios abandonados | Práctica completada | Soluciones por ejercicio | Nivel de ayuda |",
               "|---|---|---|---|---|---|---|---|"]
     for condicion, registros in trazas.items():
@@ -125,14 +144,69 @@ def informe(carpeta) -> str:
             media = {k: statistics.mean(x[k] for x in m) for k in m[0]}
             lineas.append(f"| {condicion} | {perfil} | {media['postprueba']:.3f} | {media['deja_la_unidad']:.1%} | {media['abandonados']:.1%} "
                           f"| {media['completados']:.1%} | {media['soluciones']:.2f} | {media['nivel_de_ayuda']:.2f} |")
-    pruebas = [(h, rival, comparar(trazas["agente"], trazas[rival], perfil)) for h, rival in HIPOTESIS for perfil in PERFILES]
-    for (_, _, c), p in zip(pruebas, holm([c["p"] for _, _, c in pruebas])):
-        c["p_holm"] = p
     lineas += ["", "| Hipótesis | Rival | Perfil | Agente | Rival | Razón | Diferencia [IC 95%] | p (Holm) | Deja la unidad: diferencia [IC 95%] | Se cumple |",
                "|---|---|---|---|---|---|---|---|---|---|"]
-    for h, rival, c in pruebas:
-        mejora = c["p_holm"] < NIVEL and (c["razon"] >= MEJORA_H1 if h == "H1" else c["intervalo_deja"][1] <= MARGEN_DE_ABANDONO)
+    for h, rival, c in pruebas(trazas):
         lineas.append(f"| {h} | {rival} | {c['perfil']} | {c['agente']:.3f} | {c['rival']:.3f} | {c['razon']:.2f} "
                       f"| {c['diferencia']:+.3f} [{c['intervalo'][0]:+.3f}, {c['intervalo'][1]:+.3f}] | {c['p_holm']:.4f} "
-                      f"| {c['deja']:+.1%} [{c['intervalo_deja'][0]:+.1%}, {c['intervalo_deja'][1]:+.1%}] | {'sí' if mejora else 'no'} |")
+                      f"| {c['deja']:+.1%} [{c['intervalo_deja'][0]:+.1%}, {c['intervalo_deja'][1]:+.1%}] | {'sí' if c['cumple'] else 'no'} |")
     return "\n".join(lineas) + "\n"
+
+
+def casos_de_sensibilidad() -> dict[str, dict]:
+    """Pruebas de cada caso de sensibilidad; la base son las semillas del desarrollo con los parámetros sin cambiar."""
+    casos = {"base": cargar(TRAZAS / "desarrollo", SEMILLAS_DE_SENSIBILIDAD)}
+    casos |= {nombre: cargar(TRAZAS / "sensibilidad" / nombre) for nombre in SENSIBILIDAD}
+    return {nombre: pruebas(trazas) for nombre, trazas in casos.items()}
+
+
+def resumen_de_sensibilidad(casos: dict[str, list]) -> str:
+    """Una fila por caso de sensibilidad; cada celda trae bajo / medio / alto."""
+    lineas = ["| Cambio | H1: razón agente/pipeline | H2 escalera: diferencia en postprueba | H2 escalera: deja la unidad, límite superior "
+              "| H2 escalera ritmo 2: diferencia en postprueba | Se cumple H1 | Se cumple H2 |", "|---|---|---|---|---|---|---|"]
+    for nombre, resultado in casos.items():
+        h1, contra_escalera, contra_ritmo2 = ([c for _, r, c in resultado if r == rival] for _, rival in HIPOTESIS)
+        columnas = [
+            [format(c["razon"], ".2f") for c in h1],
+            [format(c["diferencia"], "+.3f") for c in contra_escalera],
+            [format(c["intervalo_deja"][1], "+.1%") for c in contra_escalera],
+            [format(c["diferencia"], "+.3f") for c in contra_ritmo2],
+            ["sí" if c["cumple"] else "no" for c in h1],
+            ["sí" if a["cumple"] or b["cumple"] else "no" for a, b in zip(contra_escalera, contra_ritmo2)],
+        ]
+        lineas.append(f"| {nombre} | " + " | ".join(" / ".join(columna) for columna in columnas) + " |")
+    return "\n".join(lineas) + "\n"
+
+
+def escribir(ruta, texto: str) -> None:
+    """Guarda un resultado y lo muestra."""
+    Path(ruta).parent.mkdir(parents=True, exist_ok=True)
+    Path(ruta).write_text(texto, encoding="utf-8")
+    print(texto)
+
+
+def main(etapa: str) -> None:
+    """Corre una etapa (desarrollo, reserva, sensibilidad o figuras) o todas en orden."""
+    if etapa == "todo":
+        for cada_una in ("desarrollo", "reserva", "sensibilidad", "figuras"):
+            main(cada_una)
+    elif etapa in ("desarrollo", "reserva"):
+        correr(TRAZAS / etapa, semillas=SEMILLAS_DE_DESARROLLO if etapa == "desarrollo" else SEMILLAS_RESERVADAS)
+        escribir(RESULTADOS / etapa / "resumen.md", informe(TRAZAS / etapa))
+    elif etapa == "sensibilidad":
+        for nombre, cambios in SENSIBILIDAD.items():
+            correr(TRAZAS / "sensibilidad" / nombre, CONDICIONES_DE_SENSIBILIDAD, SEMILLAS_DE_SENSIBILIDAD, cambios=cambios)
+            escribir(RESULTADOS / "sensibilidad" / f"{nombre}.md", informe(TRAZAS / "sensibilidad" / nombre))
+        escribir(RESULTADOS / "sensibilidad" / "resumen.md", resumen_de_sensibilidad(casos_de_sensibilidad()))
+    elif etapa == "figuras":
+        from .figuras import todas
+
+        todas()
+    else:
+        raise SystemExit("Uso: python -m agente_ia_dia.experimento todo|desarrollo|reserva|sensibilidad|figuras")
+
+
+if __name__ == "__main__":
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else "")

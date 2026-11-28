@@ -6,7 +6,7 @@ Proyecto del curso de Inteligencia Artificial del Doctorado en Inteligencia Arti
 
 ## Estado
 
-En construcción. La medida de desempeño y el PEAS están fijados en [`docs/medida_de_desempeno.md`](docs/medida_de_desempeno.md). El estudiante simulado se describe en [`docs/estudiante_simulado.md`](docs/estudiante_simulado.md).
+Versión 1.0: experimento completo. La medida de desempeño y el PEAS están fijados en [`docs/medida_de_desempeno.md`](docs/medida_de_desempeno.md). El estudiante simulado se describe en [`docs/estudiante_simulado.md`](docs/estudiante_simulado.md).
 
 ## Estructura
 
@@ -199,6 +199,31 @@ Para usar Claude hay que instalar `pip install -e ".[llm]"` y tener la clave de 
 ### Conjunto de pistas para H3
 
 `conjunto_h3.generar(ruta)` elige dos situaciones por ejercicio (un programa con uno o dos errores anotados que no pasa todos los casos) y le pide a Claude cuatro textos por situación: una pregunta y una pista normales, una pista con el código corregido y una pista que dice la corrección en palabras. Guarda cada texto con el veredicto del verificador. `conjunto_h3.planilla(ruta_jsonl, ruta_xlsx)` arma la planilla para etiquetar a mano si cada pista filtra; no muestra cómo se pidió la pista ni qué dijo el verificador.
+
+## Experimento
+
+`experimento.py` corre todas las condiciones con los mismos perfiles y semillas, y compara al agente con el pipeline fijo (H1) y con las dos escaleras (H2). El protocolo está en [`docs/protocolo.md`](docs/protocolo.md).
+
+Para reproducirlo con las mismas versiones con que se corrió la v1.0:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e . --no-deps
+python -m agente_ia_dia.experimento todo
+```
+
+`todo` corre las cuatro etapas en orden, en unas 2 horas y 10 minutos con ocho procesos en un computador portátil. **La tabla principal de resultados es `resultados/reserva/resumen.md`**: la corrida con las semillas y los ejercicios reservados. Cada etapa también se puede correr sola:
+
+```bash
+python -m agente_ia_dia.experimento desarrollo     # 7 condiciones, semillas 1 a 200: unos 41 minutos
+python -m agente_ia_dia.experimento reserva        # 7 condiciones, semillas reservadas 201 a 300: unos 25 minutos (tabla principal)
+python -m agente_ia_dia.experimento sensibilidad   # 8 cambios de parámetros, 4 condiciones, semillas 1 a 100: una hora
+python -m agente_ia_dia.experimento figuras        # figuras a partir de las trazas: menos de un minuto
+```
+
+Las trazas quedan en `trazas/<etapa>/` y las tablas en `resultados/<etapa>/resumen.md`; las figuras, en `resultados/figuras/`. `sensibilidad` usa las trazas de `desarrollo` como base, y `figuras` necesita las tres etapas. Los episodios son deterministas: con la misma semilla se repite la misma traza. Las trazas de todos los episodios reportados están adjuntas a la versión v1.0 en GitHub (`trazas_v1.0.zip`), junto con las tablas, las figuras y el conjunto de pistas de H3 (`resultados_v1.0.zip`).
 
 ## Trazas
 
