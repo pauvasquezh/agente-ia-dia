@@ -15,3 +15,14 @@ def test_el_informe_compara_al_agente_con_sus_rivales(tmp_path):
     texto = informe(tmp_path)
     assert texto.count("| H1 |") == 3
     assert texto.count("| H2 |") == 6
+
+
+def test_los_cambios_reemplazan_parametros_del_estudiante():
+    from agente_ia_dia.entorno import estudiante
+    from agente_ia_dia.experimento import SENSIBILIDAD, correr_uno
+
+    antes = estudiante.DEPENDENCIA
+    correr_uno(("pipeline_fijo", "medio", 1), SENSIBILIDAD["dependencia_0"])
+    cambiada = estudiante.DEPENDENCIA
+    estudiante.DEPENDENCIA = antes
+    assert cambiada == 0.0

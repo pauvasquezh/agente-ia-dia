@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .agente.agente_planificador import AgentePlanificador
 from .agente.agente_reglas import AgenteReglas
+from .entorno import estudiante
 from .entorno.episodio import EJERCICIOS_DE_PRACTICA, SEMILLAS_DE_DESARROLLO, episodio
 from .lineas_base import AYUDAS, aleatoria, escalera, pipeline_fijo
 from .trazas import guardar, leer
@@ -26,9 +27,22 @@ HIPOTESIS = [("H1", "pipeline_fijo"), ("H2", "escalera"), ("H2", "escalera_ritmo
 MEJORA_H1 = 1.3
 MARGEN_DE_ABANDONO = 0.05
 NIVEL = 0.05
+SENSIBILIDAD = {
+    "dependencia_0": {"DEPENDENCIA": 0.0},
+    "dependencia_0.10": {"DEPENDENCIA": 0.10},
+    "aprende_solucion_0.01": {"APRENDE": estudiante.APRENDE | {"solucion": 0.01}},
+    "aprende_solucion_0.06": {"APRENDE": estudiante.APRENDE | {"solucion": 0.06}},
+    "abandono_0.025": {"ABANDONO_POR_CICLO": 0.025},
+    "abandono_0.10": {"ABANDONO_POR_CICLO": 0.10},
+    "corrige_menos": {"CORRIGE": estudiante.CORRIGE | {"pregunta": 0.20, "pista": 0.35}},
+    "corrige_mas": {"CORRIGE": estudiante.CORRIGE | {"pregunta": 0.40, "pista": 0.55}},
+}
 
 
-def correr_uno(tarea) -> dict:
+def correr_uno(tarea, cambios=None) -> dict:
+    """Un episodio; `cambios` reemplaza parámetros del estudiante simulado."""
+    for nombre, valor in (cambios or {}).items():
+        setattr(estudiante, nombre, valor)
     condicion, perfil, semilla = tarea
     politica = CONDICIONES[condicion](semilla)
     registro = episodio(perfil, semilla, politica) | {"condicion": condicion}
@@ -37,14 +51,14 @@ def correr_uno(tarea) -> dict:
     return registro
 
 
-def correr(carpeta, condiciones=tuple(CONDICIONES), semillas=SEMILLAS_DE_DESARROLLO, procesos=8) -> None:
+def correr(carpeta, condiciones=tuple(CONDICIONES), semillas=SEMILLAS_DE_DESARROLLO, procesos=8, cambios=None) -> None:
     """Corre cada condición con todos los perfiles y semillas; guarda un archivo de trazas por condición."""
     for condicion in condiciones:
         ruta = Path(carpeta) / f"{condicion}.jsonl"
         ruta.unlink(missing_ok=True)
         tareas = [(condicion, perfil, semilla) for perfil in PERFILES for semilla in semillas]
         with Pool(procesos) as pool:
-            guardar(pool.map(correr_uno, tareas, chunksize=5), ruta)
+            guardar(pool.map(partial(correr_uno, cambios=cambios), tareas, chunksize=5), ruta)
 
 
 def medidas(registro: dict) -> dict:
