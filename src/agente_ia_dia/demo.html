@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demostración del agente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=Fira+Mono:wght@400;500&family=Roboto+Serif:ital,opsz,wght@0,8..144,400;1,8..144,400&display=swap" rel="stylesheet">
+<style>
+  :root { --fondo:#f4f1f9; --tinta:#221c2c; --suave:#6c6378; --texto:#4d4458; --violeta:#8a5fd0; --oscuro:#5d3f8f;
+          --claro:#ece5f7; --linea:#e2d9f0; --blanco:#ffffff; --alerta:#b3261e; --alerta-fondo:#fbe9e7; --naranjo:#d98200; --naranjo-fondo:#fde7c8; }
+  * { box-sizing:border-box; }
+  html { font-size:19px; }
+  body { margin:0; background:var(--fondo); color:var(--tinta); font-family:'Fira Sans',system-ui,sans-serif; line-height:1.45; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:16px 36px; border-bottom:2px solid var(--linea); }
+  header h1 { margin:0; font-family:'Roboto Serif',serif; font-weight:400; font-size:1.5rem; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:28px; padding:24px 36px 80px; max-width:1700px; margin:0 auto; align-items:start; }
+  button { font:inherit; font-weight:500; padding:11px 22px; border-radius:12px; border:2px solid var(--violeta); background:var(--violeta); color:#fff; cursor:pointer; }
+  button.suave { background:var(--blanco); color:var(--oscuro); }
+  button.chico { padding:6px 14px; font-size:.8rem; }
+  button:disabled { opacity:.5; cursor:default; }
+  select { font:inherit; padding:9px 12px; border:2px solid var(--linea); border-radius:12px; background:var(--blanco); color:var(--tinta); max-width:100%; }
+
+  .tarjeta { background:var(--blanco); border-radius:20px; padding:24px 28px; box-shadow:0 6px 22px rgba(93,63,143,.08); margin-bottom:20px; }
+  .tarjeta h2 { margin:0 0 4px; font-size:.75rem; letter-spacing:.16em; text-transform:uppercase; color:var(--violeta); font-weight:500; }
+  .tarjeta h3 { margin:0 0 14px; font-family:'Roboto Serif',serif; font-weight:400; font-size:1.55rem; line-height:1.2; }
+  .guia { color:var(--texto); margin:0 0 16px; }
+  .chica { font-size:.8rem; color:var(--suave); }
+
+  #historial { margin-bottom:20px; display:flex; flex-direction:column; gap:6px; }
+  .hecho { display:flex; gap:14px; align-items:baseline; padding:8px 18px; border-radius:12px; background:var(--claro); font-size:.85rem; color:var(--texto); }
+  .hecho b { color:var(--tinta); font-weight:500; }
+  .hecho.fin { background:transparent; border:2px dashed var(--linea); font-weight:500; color:var(--oscuro); }
+  .hecho.fin.mal { color:var(--alerta); }
+
+  .opciones { display:flex; flex-direction:column; gap:8px; margin:12px 0 18px; }
+  .opcion { display:flex; gap:12px; align-items:baseline; padding:9px 14px; border-radius:12px; background:#faf8fd; cursor:pointer; }
+  .opcion input { transform:scale(1.3); }
+  .etiqueta { font-size:.72rem; padding:2px 10px; border-radius:999px; background:var(--claro); color:var(--oscuro); white-space:nowrap; font-weight:500; }
+  .botones { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+
+  .fila { display:grid; grid-template-columns:150px minmax(0,1fr); gap:20px; padding:16px 0; border-top:2px solid var(--linea); }
+  .fila:first-of-type { border-top:none; padding-top:6px; }
+  .fila > .rotulo { font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--violeta); font-weight:500; padding-top:4px; }
+  .fila > .rotulo .n { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--violeta); color:#fff; align-items:center; justify-content:center; font-family:'Roboto Serif',serif; letter-spacing:0; margin-right:8px; }
+  .fila b { font-weight:500; }
+  pre { margin:10px 0 0; font-family:'Fira Mono',monospace; font-size:.78rem; line-height:1.5; overflow:auto; background:#faf8fd; border-radius:12px; padding:10px 0; max-height:46vh; }
+  pre div { padding:0 14px; white-space:pre; }
+  pre .distinta { background:var(--naranjo-fondo); border-left:5px solid var(--naranjo); padding-left:9px; font-weight:500; }
+  pre .falta { background:var(--alerta-fondo); border-left:5px solid var(--alerta); padding-left:9px; text-decoration:line-through; color:var(--alerta); }
+  .regla { margin-bottom:8px; }
+  .regla code { font-family:'Fira Mono',monospace; font-size:.8rem; color:var(--oscuro); font-weight:500; }
+  .regla span { color:var(--texto); font-size:.9rem; }
+  .ayudas { display:flex; gap:8px; flex-wrap:wrap; }
+  .ayudas span { font-size:.85rem; padding:7px 16px; border-radius:999px; background:var(--claro); }
+  .ayudas span.prohibida { background:var(--alerta-fondo); color:var(--alerta); text-decoration:line-through; }
+  .plan { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .plan .p { padding:8px 16px; border-radius:12px; background:#faf8fd; border:2px solid var(--linea); }
+  .plan .p.primera { background:var(--claro); border-color:var(--violeta); font-weight:500; }
+  .plan .p small { color:var(--suave); font-weight:400; margin-left:8px; }
+  .plan .flecha { color:var(--violeta); }
+  .antes { opacity:.6; margin-top:10px; font-size:.85rem; }
+  .decide { font-family:'Roboto Serif',serif; font-size:2.3rem; color:var(--oscuro); line-height:1.1; margin-bottom:12px; }
+  .texto { margin-top:12px; background:#faf8fd; border-radius:12px; padding:14px 18px; white-space:pre-wrap; border-left:5px solid var(--violeta); }
+  .rechazo { color:var(--alerta); font-weight:500; margin-top:10px; }
+  .final { font-family:'Roboto Serif',serif; font-size:1.9rem; line-height:1.2; margin:4px 0 10px; }
+  .final.mal { color:var(--alerta); }
+
+  aside { position:sticky; top:20px; }
+  .creencia { display:flex; flex-direction:column; gap:14px; }
+  .comp .nombre { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; font-weight:500; }
+  .comp .cambio { font-size:.78rem; color:#fff; background:var(--oscuro); border-radius:999px; padding:1px 10px; }
+  .niveles { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
+  .niveles span { font-size:.78rem; text-align:center; padding:5px 0; border-radius:8px; background:var(--claro); color:var(--suave); }
+  .niveles span.es { background:var(--oscuro); color:#fff; font-weight:500; }
+  .senal { font-size:.76rem; color:var(--suave); margin-top:4px; min-height:1.1em; }
+  .datos { display:grid; grid-template-columns:1fr auto; gap:6px 14px; }
+  .datos span:nth-child(even) { font-weight:500; text-align:right; }
+  .aviso { margin-top:12px; padding:8px 14px; border-radius:12px; background:var(--alerta-fondo); color:var(--alerta); font-weight:500; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Demostración del agente</h1>
+  <button class="suave chico" id="nuevo">Empezar de cero con otro estudiante</button>
+</header>
+<main>
+  <section>
+    <div id="historial"></div>
+    <div id="etapa"></div>
+  </section>
+  <aside>
+    <div class="tarjeta">
+      <h2>Estado interno del agente</h2>
+      <h3>Creencia</h3>
+      <div class="creencia" id="creencia"></div>
+      <p class="chica">Lo que el agente cree que el estudiante domina. Cambia de nivel con dos señales seguidas en la misma dirección.</p>
+    </div>
+    <div class="tarjeta" id="curso" hidden>
+      <h2>Estado interno del agente</h2>
+      <h3>En este ejercicio</h3>
+      <div class="datos" id="datos"></div>
+      <div id="avisos"></div>
+    </div>
+  </aside>
+</main>
+<script>
+const NOMBRE = {ninguna: "No intervenir", pregunta: "Pregunta", pista: "Pista", caso: "Caso de prueba que falla", solucion: "Solución"};
+const COSTO = {ninguna: 1, pregunta: 2, pista: 3, caso: 4, solucion: 13};
+const NIVELES = ["bajo", "medio", "alto"], COMPONENTES = ["variables", "condicionales", "ciclos", "funciones"];
+let banco = [], estado = null, antes = null, paso = null, planAnterior = null, ejercicios = 0;
+
+const el = (etiqueta, clase, texto) => {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto !== undefined) nodo.textContent = texto;
+  return nodo;
+};
+const pedir = async (ruta, cuerpo = {}) => (await fetch(ruta, {method: "POST", body: JSON.stringify(cuerpo)})).json();
+const anotar = (clase, ...partes) => { const linea = el("div", "hecho " + clase); linea.append(...partes); document.getElementById("historial").append(linea); };
+const fila = (numero, rotulo, ...contenido) => {
+  const caja = el("div", "fila"), titulo = el("div", "rotulo"), cuerpo = el("div");
+  if (numero) titulo.append(el("span", "n", numero));
+  titulo.append(rotulo); cuerpo.append(...contenido); caja.append(titulo, cuerpo);
+  return caja;
+};
+
+function pintarEstado() {
+  const caja = document.getElementById("creencia");
+  caja.replaceChildren();
+  for (const componente of COMPONENTES) {
+    const nivel = estado.creencia[componente], racha = estado.racha[componente] || 0;
+    const cambio = antes ? NIVELES.indexOf(nivel) - NIVELES.indexOf(antes.creencia[componente]) : 0;
+    const comp = el("div", "comp"), nombre = el("div", "nombre", componente), niveles = el("div", "niveles");
+    if (cambio) nombre.append(el("span", "cambio", cambio > 0 ? "▲ sube" : "▼ baja"));
+    NIVELES.forEach(n => niveles.append(el("span", n === nivel ? "es" : "", n)));
+    comp.append(nombre, niveles, el("div", "senal", racha > 0 ? "1 señal de mayor dominio. Con otra, sube." : racha < 0 ? "1 señal de menor dominio. Con otra, baja." : ""));
+    caja.append(comp);
+  }
+  const curso = document.getElementById("curso");
+  curso.hidden = !paso || Boolean(paso.final);
+  if (curso.hidden) return;
+  const datos = document.getElementById("datos"), avisos = document.getElementById("avisos");
+  datos.replaceChildren(); avisos.replaceChildren();
+  [["Intento", paso.intento], ["Intentos seguidos sin avance", paso.sin_avance], ["Ayuda que acaba de decidir", NOMBRE[paso.ayuda]]]
+    .forEach(([nombre, valor]) => datos.append(el("span", "", nombre), el("span", "", valor)));
+  if (paso.sin_avance >= 3) avisos.append(el("div", "aviso", "Estancamiento: tres intentos seguidos sin avance"));
+  else if (paso.sin_avance >= 2) avisos.append(el("div", "aviso", "Riesgo de abandono: dos intentos seguidos sin avance"));
+}
+
+function etapaElegir() {
+  const caja = el("div", "tarjeta"), selector = el("select"), opciones = el("div", "opciones");
+  selector.id = "ejercicio";
+  caja.append(el("h2", "", "Paso 1 · el estudiante"), el("h3", "", ejercicios ? "El mismo estudiante empieza otro ejercicio" : "El estudiante entrega un programa"),
+              el("p", "guia", "Elige el ejercicio y marca con qué errores lo entrega el estudiante. Si no marcas ninguno, lo resuelve al primer intento. También puedes dejar que los errores los sortee el simulador."));
+  banco.forEach(e => selector.append(new Option(`${e.id}: ${e.titulo}`, e.id)));
+  const pintarErrores = () => {
+    opciones.replaceChildren();
+    banco.find(e => e.id === selector.value).errores.forEach(error => {
+      const opcion = el("label", "opcion"), casilla = el("input");
+      casilla.type = "checkbox"; casilla.value = error.indice; casilla.dataset.paso = error.paso;
+      casilla.onchange = () => { if (casilla.checked) opciones.querySelectorAll("input").forEach(otra => { if (otra !== casilla && otra.dataset.paso === casilla.dataset.paso) otra.checked = false; }); };
+      opcion.append(casilla, el("span", "", error.descripcion), el("span", "etiqueta", error.componente));
+      opciones.append(opcion);
+    });
+  };
+  selector.onchange = pintarErrores;
+  if (paso) selector.value = paso.ejercicio;
+  pintarErrores();
+  const botones = el("div", "botones"), boton = el("button", "", "Entregar el programa"), sorteo = el("button", "suave", "Que el simulador decida los errores");
+  const entregar = async errores => {
+    boton.disabled = sorteo.disabled = true;
+    planAnterior = null; ejercicios++;
+    recibir(await pedir("/entregar", errores ? {ejercicio: selector.value, errores} : {ejercicio: selector.value}));
+  };
+  boton.onclick = () => entregar([...opciones.querySelectorAll("input:checked")].map(c => Number(c.value)));
+  sorteo.onclick = () => entregar(null);
+  botones.append(boton, sorteo);
+  caja.append(selector, opciones, botones);
+  return caja;
+}
+
+function etapaDecision() {
+  const caja = el("div", "tarjeta");
+  caja.append(el("h2", "", `Paso 2 · el agente · ${paso.ejercicio}, intento ${paso.intento}`), el("h3", "", "El agente decide qué ayuda dar"));
+
+  const resumen = el("div");
+  resumen.append("El programa pasa ", el("b", "", `${paso.aprobados} de ${paso.casos}`), " casos de prueba. Estas líneas se apartan de la solución de referencia:");
+  const marcadas = el("pre"), completo = el("pre");
+  paso.codigo.filter(l => l.marca).forEach(l => marcadas.append(el("div", l.marca, l.texto.trim())));
+  paso.codigo.forEach(l => completo.append(el("div", l.marca, l.texto || " ")));
+  completo.hidden = true;
+  const ver = el("button", "suave chico", "Ver el programa completo");
+  ver.style.marginTop = "10px";
+  ver.onclick = () => { completo.hidden = !completo.hidden; ver.textContent = completo.hidden ? "Ver el programa completo" : "Ocultar el programa"; };
+
+  const reglas = el("div");
+  paso.reglas.forEach(regla => {
+    const linea = el("div", "regla");
+    linea.append(el("code", "", regla.nombre), el("br"), el("span", "", regla.descripcion));
+    reglas.append(linea);
+  });
+  const ayudas = el("div", "ayudas");
+  Object.keys(NOMBRE).forEach(a => ayudas.append(el("span", paso.prohibidas.includes(a) ? "prohibida" : "", NOMBRE[a])));
+
+  const pintarPlan = plan => {
+    const linea = el("div", "plan");
+    plan.forEach(([ayuda, componente], k) => {
+      if (k) linea.append(el("span", "flecha", "→"));
+      const p = el("span", "p" + (k ? "" : " primera"), NOMBRE[ayuda] + (componente ? ` para ${componente}` : ""));
+      p.append(el("small", "", "costo " + COSTO[ayuda]));
+      linea.append(p);
+    });
+    return linea;
+  };
+  const plan = el("div");
+  if (paso.plan.length) plan.append(pintarPlan(paso.plan), el("div", "chica", `Costo total ${paso.plan.reduce((s, [a]) => s + COSTO[a], 0)}. Es el plan más barato que corrige todos los errores con las ayudas permitidas. Se entrega solo el tipo de ayuda del primer paso.`));
+  else plan.append("No hay plan con las ayudas permitidas. Deciden las reglas.");
+  if (planAnterior && planAnterior.length) { const previo = el("div", "antes"); previo.append("Plan del intento anterior:", pintarPlan(planAnterior)); plan.append(previo); }
+
+  const decide = el("div"), boton = el("button", "suave", ["pregunta", "pista"].includes(paso.ayuda) ? "Redactar con Claude y verificar" : "Ver lo que recibe el estudiante");
+  decide.append(el("div", "decide", NOMBRE[paso.ayuda]));
+  if (paso.ayuda !== "ninguna") decide.append(el("p", "chica", "La ayuda es para el programa completo. El modelo de lenguaje no recibe el componente del plan: redacta a partir del programa y del primer caso de prueba que falla."));
+  boton.onclick = async () => {
+    boton.disabled = true; boton.textContent = "Redactando…";
+    const r = await pedir("/redactar");
+    boton.remove();
+    if (r.error) return decide.append(el("div", "rechazo", "No se pudo redactar: " + r.error));
+    if (r.rechazos.length) decide.append(el("div", "rechazo", `El verificador rechazó ${r.rechazos.length} redacciones (${r.rechazos.join(", ")}). Se entrega: ${NOMBRE[r.entregada].toLowerCase()}.`));
+    else if (["pregunta", "pista"].includes(paso.ayuda)) decide.append(el("div", "chica", "La redactó Claude y el verificador la aceptó."));
+    decide.append(el(["caso", "solucion"].includes(r.entregada) ? "pre" : "div", "texto", r.texto.replaceAll("**", "")));
+  };
+  if (paso.ayuda !== "ninguna") decide.append(boton);
+
+  caja.append(fila(1, "Percibe", resumen, marcadas, ver, completo),
+              fila(2, "Diagnostica", "Errores en ", el("b", "", paso.errores_en.join(", ")), ". La creencia está en el panel de la derecha."),
+              fila(3, "Aplica reglas", reglas, el("div", "chica", "Ayudas prohibidas en este intento (tachadas):"), ayudas),
+              fila(4, "Planifica", plan),
+              fila(5, "Decide", decide));
+  return caja;
+}
+
+function etapaResponder() {
+  const caja = el("div", "tarjeta"), opciones = el("div", "opciones");
+  caja.append(el("h2", "", "Paso 3 · el estudiante"), el("h3", "", "¿Qué hace el estudiante con esa ayuda?"),
+              el("p", "guia", "Marca los errores que corrige antes de entregar de nuevo. Si no marcas ninguno, entrega el mismo programa."));
+  paso.errores.forEach(error => {
+    const opcion = el("label", "opcion"), casilla = el("input");
+    casilla.type = "checkbox"; casilla.value = error.indice; casilla.checked = paso.ayuda === "solucion";
+    opcion.append(casilla, el("span", "", "Corrige: " + error.descripcion), el("span", "etiqueta", error.componente));
+    opciones.append(opcion);
+  });
+  const botones = el("div", "botones"), entregar = el("button", "", "Entregar el intento siguiente"),
+        simulador = el("button", "suave", "Que lo decida el simulador"), abandona = el("button", "suave", "Abandona el ejercicio");
+  const responder = async corrige => {
+    [entregar, simulador, abandona].forEach(b => b.disabled = true);
+    planAnterior = paso.plan;
+    recibir(await pedir("/responder", corrige === null ? {} : {corrige}));
+  };
+  entregar.onclick = () => responder([...opciones.querySelectorAll("input:checked")].map(c => Number(c.value)));
+  simulador.onclick = () => responder(null);
+  abandona.onclick = () => {
+    anotar("fin mal", `${paso.ejercicio}: el estudiante abandona después del intento ${paso.intento}`);
+    paso = {ejercicio: paso.ejercicio, final: "abandono"};
+    pintar();
+  };
+  botones.append(entregar, simulador, abandona);
+  caja.append(opciones, botones);
+  return caja;
+}
+
+function etapaFinal() {
+  const caja = el("div", "tarjeta");
+  caja.append(el("h2", "", `Fin del ejercicio · ${paso.ejercicio}`));
+  if (paso.final === "resuelto") {
+    caja.append(el("div", "final", paso.intento === 1 ? "Lo resuelve en el primer intento." : `Lo resuelve en el intento ${paso.intento}.`),
+                el("p", "guia", paso.intento === 1 ? "El agente no interviene. Ve el acierto y lo toma como señal de mayor dominio: mira la creencia a la derecha."
+                                                   : "El agente ve el intento correcto y actualiza la creencia, a la derecha."));
+  } else caja.append(el("div", "final mal", paso.final === "abandono" ? "El estudiante abandona el ejercicio." : "Se acaban los diez intentos."),
+                     el("p", "guia", "El agente conserva su creencia para el ejercicio siguiente."));
+  return caja;
+}
+
+function recibir(respuesta) {
+  if (respuesta.error) { anotar("fin mal", "Error: " + respuesta.error); return; }
+  if (paso && paso.ayuda && !paso.final) {
+    const quedaban = paso.errores.length, quedan = respuesta.errores.length;
+    anotar("", el("b", "", `${paso.ejercicio} · intento ${paso.intento}`), `${paso.aprobados} de ${paso.casos} casos`, " → " + NOMBRE[paso.ayuda] + " ",
+           quedan < quedaban ? `→ corrige ${quedaban - quedan} de ${quedaban} ${quedaban === 1 ? "error" : "errores"}` : "→ no corrige nada");
+  }
+  antes = estado; paso = respuesta; estado = {creencia: respuesta.creencia, racha: respuesta.racha};
+  if (paso.final === "resuelto") anotar("fin", `${paso.ejercicio}: resuelto en el intento ${paso.intento}`);
+  if (paso.final === "sin intentos") anotar("fin mal", `${paso.ejercicio}: se acaban los intentos`);
+  pintar();
+}
+
+function pintar() {
+  const etapa = document.getElementById("etapa");
+  if (!paso) etapa.replaceChildren(etapaElegir());
+  else if (paso.final) etapa.replaceChildren(etapaFinal(), etapaElegir());
+  else etapa.replaceChildren(etapaDecision(), etapaResponder());
+  pintarEstado();
+  if (paso) etapa.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+async function empezar() {
+  estado = await pedir("/nuevo");
+  antes = null; paso = null; planAnterior = null; ejercicios = 0;
+  document.getElementById("historial").replaceChildren();
+  pintar();
+}
+
+document.getElementById("nuevo").onclick = empezar;
+fetch("/banco").then(r => r.json()).then(datos => { banco = datos; empezar(); });
+</script>
+</body>
+</html>

@@ -237,6 +237,8 @@ python -m agente_ia_dia.demo --ejercicio cajero --redactar --pausa
 
 Con `--redactar`, Claude escribe cada pregunta o pista y el verificador la revisa (necesita `ANTHROPIC_API_KEY`). Con `--pausa` espera Enter después de cada decisión.
 
+`python -m agente_ia_dia.demo_web` abre una demostración en el navegador, en `http://localhost:8000`, en que quien presenta maneja al estudiante. Se elige un ejercicio y los errores con que el estudiante lo entrega, el agente decide en vivo y la página muestra lo que percibe, las reglas, el plan y la decisión. Después se elige qué errores corrige el estudiante y el agente vuelve a decidir. El estado interno del agente (la creencia y sus señales) queda siempre a la vista y se conserva de un ejercicio al siguiente.
+
 ## Trazas
 
 `trazas.guardar(registros, ruta)` agrega cada episodio como una línea JSON al final del archivo y `trazas.leer(ruta)` los devuelve. La carpeta `trazas/` no se sube al repositorio.

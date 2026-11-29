@@ -20,6 +20,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 "agente_ia_dia.entorno" = ["banco/*.toml"]
 "agente_ia_dia.agente" = ["*.pddl"]
+"agente_ia_dia" = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
