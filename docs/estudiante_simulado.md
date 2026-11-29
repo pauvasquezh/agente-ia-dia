@@ -154,5 +154,3 @@ Con 200 semillas, el error estándar de cada celda es cercano a 0,02. Las difere
 - Price, T. W., Zhi, R., y Barnes, T. (2017). Hint generation under uncertainty: The effect of hint quality on help-seeking behavior. *AIED 2017*, 311-322. https://doi.org/10.1007/978-3-319-61425-0_26
 - Shih, B., Koedinger, K. R., y Scheines, R. (2008). A response time model for bottom-out hints as worked examples. *Proceedings of the 1st International Conference on Educational Data Mining*, 117-126.
 - Xiao, R., Hou, X., y Stamper, J. (2024). Exploring how multiple levels of GPT-generated programming hints support or disappoint novices. *CHI EA '24*. https://doi.org/10.1145/3613905.3650937
-
-Las referencias se buscaron con ayuda de IA y falta que la autora revise los textos originales antes de citarlas en el informe.
