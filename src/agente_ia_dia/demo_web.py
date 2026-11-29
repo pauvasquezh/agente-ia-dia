@@ -44,9 +44,10 @@ def errores_de(ejercicio, errores) -> list[dict]:
 class Sesion:
     """Un estudiante que maneja quien presenta y el agente que le responde."""
 
-    def __init__(self):
+    def __init__(self, perfil: str = "medio", semilla: int = 201):
         self.agente = AgentePlanificador()
-        self.simulado = crear_estudiante("medio", random.Random())
+        self.perfil, self.semilla = perfil, semilla
+        self.simulado = crear_estudiante(perfil, random.Random(semilla))
         self.ejercicio = None
         self.errores = []
         self.intento = 0
@@ -54,9 +55,10 @@ class Sesion:
         self.ayuda = None
 
     def estado(self) -> dict:
-        """El estado interno del agente: la creencia y las señales que lleva acumuladas."""
+        """La creencia del agente y sus señales, junto al perfil, la semilla y el dominio real del estudiante."""
         creencia = self.agente.diagnostico.creencia
-        return {"creencia": dict(creencia.dominio), "racha": dict(creencia.racha)}
+        return {"creencia": dict(creencia.dominio), "racha": dict(creencia.racha), "perfil": self.perfil,
+                "semilla": self.semilla, "dominio": {c: round(d, 2) for c, d in self.simulado.dominio.items()}}
 
     def entregar(self, ejercicio: str, errores: list[int] | None) -> dict:
         """El estudiante empieza un ejercicio con los errores elegidos, a lo más uno por paso, o con los que sortee el simulador."""
@@ -142,7 +144,7 @@ class Servidor(BaseHTTPRequestHandler):
         pedido = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or "{}")
         try:
             if self.path == "/nuevo":
-                Servidor.sesion = Sesion()
+                Servidor.sesion = Sesion(pedido.get("perfil", "medio"), int(pedido.get("semilla", 201)))
                 salida = Servidor.sesion.estado()
             elif self.path == "/entregar":
                 salida = Servidor.sesion.entregar(pedido["ejercicio"], pedido.get("errores"))

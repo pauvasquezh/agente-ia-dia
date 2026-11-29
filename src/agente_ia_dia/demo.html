@@ -76,13 +76,23 @@
   .senal { font-size:.76rem; color:var(--suave); margin-top:4px; min-height:1.1em; }
   .datos { display:grid; grid-template-columns:1fr auto; gap:6px 14px; }
   .datos span:nth-child(even) { font-weight:500; text-align:right; }
+  .comp .real { font-size:.78rem; font-weight:400; color:var(--suave); }
+  .comp .real b { color:var(--tinta); font-weight:500; }
+  .comp .cambio { margin-left:8px; }
+  .estudiante { display:flex; gap:10px; align-items:center; font-size:.85rem; color:var(--texto); }
+  .estudiante select, .estudiante input { font:inherit; padding:5px 10px; border:2px solid var(--linea); border-radius:10px; background:var(--blanco); color:var(--tinta); }
+  .estudiante input { width:5.5em; }
   .aviso { margin-top:12px; padding:8px 14px; border-radius:12px; background:var(--alerta-fondo); color:var(--alerta); font-weight:500; font-size:.9rem; }
 </style>
 </head>
 <body>
 <header>
   <h1>Demostración del agente</h1>
-  <button class="suave chico" id="nuevo">Empezar de cero con otro estudiante</button>
+  <div class="estudiante">
+    <label>Perfil <select id="perfil"><option>bajo</option><option selected>medio</option><option>alto</option></select></label>
+    <label>Semilla <input id="semilla" type="number" min="1" value="201"></label>
+    <button class="suave chico" id="nuevo">Empezar de cero con este estudiante</button>
+  </div>
 </header>
 <main>
   <section>
@@ -95,6 +105,7 @@
       <h3>Creencia</h3>
       <div class="creencia" id="creencia"></div>
       <p class="chica">Lo que el agente cree que el estudiante domina. Cambia de nivel con dos señales seguidas en la misma dirección.</p>
+      <p class="chica" id="quien"></p>
     </div>
     <div class="tarjeta" id="curso" hidden>
       <h2>Estado interno del agente</h2>
@@ -131,12 +142,15 @@ function pintarEstado() {
   for (const componente of COMPONENTES) {
     const nivel = estado.creencia[componente], racha = estado.racha[componente] || 0;
     const cambio = antes ? NIVELES.indexOf(nivel) - NIVELES.indexOf(antes.creencia[componente]) : 0;
-    const comp = el("div", "comp"), nombre = el("div", "nombre", componente), niveles = el("div", "niveles");
-    if (cambio) nombre.append(el("span", "cambio", cambio > 0 ? "▲ sube" : "▼ baja"));
+    const comp = el("div", "comp"), nombre = el("div", "nombre"), titulo = el("span", "", componente), real = el("span", "real", "dominio real "), niveles = el("div", "niveles");
+    if (cambio) titulo.append(el("span", "cambio", cambio > 0 ? "▲ sube" : "▼ baja"));
+    real.append(el("b", "", estado.dominio[componente].toFixed(2).replace(".", ",")));
+    nombre.append(titulo, real);
     NIVELES.forEach(n => niveles.append(el("span", n === nivel ? "es" : "", n)));
     comp.append(nombre, niveles, el("div", "senal", racha > 0 ? "1 señal de mayor dominio. Con otra, sube." : racha < 0 ? "1 señal de menor dominio. Con otra, baja." : ""));
     caja.append(comp);
   }
+  document.getElementById("quien").textContent = `Estudiante simulado de perfil ${estado.perfil}, semilla ${estado.semilla}. El agente no ve el dominio real, que cambia solo cuando decide el simulador.`;
   const curso = document.getElementById("curso");
   curso.hidden = !paso || Boolean(paso.final);
   if (curso.hidden) return;
@@ -152,7 +166,7 @@ function etapaElegir() {
   const caja = el("div", "tarjeta"), selector = el("select"), opciones = el("div", "opciones");
   selector.id = "ejercicio";
   caja.append(el("h2", "", "Paso 1 · el estudiante"), el("h3", "", ejercicios ? "El mismo estudiante empieza otro ejercicio" : "El estudiante entrega un programa"),
-              el("p", "guia", "Elige el ejercicio y marca con qué errores lo entrega el estudiante. Si no marcas ninguno, lo resuelve al primer intento. También puedes dejar que los errores los sortee el simulador."));
+              el("p", "guia", "Elige el ejercicio, o deja que salga uno al azar, y marca con qué errores lo entrega el estudiante. Si no marcas ninguno, lo resuelve al primer intento. También puedes dejar que los errores los sortee el simulador."));
   banco.forEach(e => selector.append(new Option(`${e.id}: ${e.titulo}`, e.id)));
   const pintarErrores = () => {
     opciones.replaceChildren();
@@ -176,7 +190,14 @@ function etapaElegir() {
   boton.onclick = () => entregar([...opciones.querySelectorAll("input:checked")].map(c => Number(c.value)));
   sorteo.onclick = () => entregar(null);
   botones.append(boton, sorteo);
-  caja.append(selector, opciones, botones);
+  const eleccion = el("div", "botones"), azar = el("button", "suave chico", "Elegir un ejercicio al azar");
+  azar.onclick = () => {
+    const otros = banco.filter(e => e.id !== selector.value);
+    selector.value = otros[Math.floor(Math.random() * otros.length)].id;
+    pintarErrores();
+  };
+  eleccion.append(selector, azar);
+  caja.append(eleccion, opciones, botones);
   return caja;
 }
 
@@ -288,7 +309,8 @@ function recibir(respuesta) {
     anotar("", el("b", "", `${paso.ejercicio} · intento ${paso.intento}`), `${paso.aprobados} de ${paso.casos} casos`, " → " + NOMBRE[paso.ayuda] + " ",
            quedan < quedaban ? `→ corrige ${quedaban - quedan} de ${quedaban} ${quedaban === 1 ? "error" : "errores"}` : "→ no corrige nada");
   }
-  antes = estado; paso = respuesta; estado = {creencia: respuesta.creencia, racha: respuesta.racha};
+  antes = estado; paso = respuesta;
+  estado = {creencia: respuesta.creencia, racha: respuesta.racha, dominio: respuesta.dominio, perfil: respuesta.perfil, semilla: respuesta.semilla};
   if (paso.final === "resuelto") anotar("fin", `${paso.ejercicio}: resuelto en el intento ${paso.intento}`);
   if (paso.final === "sin intentos") anotar("fin mal", `${paso.ejercicio}: se acaban los intentos`);
   pintar();
@@ -304,7 +326,7 @@ function pintar() {
 }
 
 async function empezar() {
-  estado = await pedir("/nuevo");
+  estado = await pedir("/nuevo", {perfil: document.getElementById("perfil").value, semilla: Number(document.getElementById("semilla").value) || 201});
   antes = null; paso = null; planAnterior = null; ejercicios = 0;
   document.getElementById("historial").replaceChildren();
   pintar();

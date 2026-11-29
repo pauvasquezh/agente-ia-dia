@@ -93,7 +93,7 @@ errado = "        aparte += 1\n        embalados += 1\n        peso_total += pes
 
 [[errores]]
 paso = 5
-descripcion = "Usar «menor que 12» en vez de «menor o igual», de modo que una caja nunca llega justo a 12 kg."
+descripcion = "Usar \"menor que 12\" en vez de \"menor o igual\", de modo que una caja nunca llega justo a 12 kg."
 correcto = 'if caja_abierta + peso <= 12:'
 errado = 'if caja_abierta + peso < 12:'
 

@@ -84,7 +84,7 @@ errado = "if rendimiento > 14:"
 
 [[errores]]
 paso = 1
-descripcion = "Mostrar «Bajo» dentro de clasificar en vez de retornarlo."
+descripcion = "Mostrar \"Bajo\" dentro de clasificar en vez de retornarlo."
 correcto = "return \"Bajo\""
 errado = "print(\"Bajo\")"
 
@@ -114,7 +114,7 @@ errado = "    litros += carga"
 
 [[errores]]
 paso = 7
-descripcion = "Escribir mal la condición de «sin cargas», de modo que se divide por cero."
+descripcion = "Escribir mal la condición de \"sin cargas\", de modo que se divide por cero."
 correcto = "if litros == 0:"
 errado = "if litros < 0:"
 

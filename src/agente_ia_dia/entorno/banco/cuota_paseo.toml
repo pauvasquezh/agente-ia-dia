@@ -98,13 +98,13 @@ errado = "        pagado += abono"
 
 [[errores]]
 paso = 4
-descripcion = "Mostrar «al día» dentro de estado en vez de retornarlo."
+descripcion = "Mostrar \"al día\" dentro de estado en vez de retornarlo."
 correcto = 'return "al día"'
 errado = 'print("al día")'
 
 [[errores]]
 paso = 5
-descripcion = "Dejar como deudor, con «debe $0», a quien pagó exactamente la cuota."
+descripcion = "Dejar como deudor, con \"debe $0\", a quien pagó exactamente la cuota."
 correcto = 'if pagado < cuota:'
 errado = 'if pagado <= cuota:'
 

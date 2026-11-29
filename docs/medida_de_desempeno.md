@@ -39,7 +39,7 @@ Es un supuesto del agente y puede fallar. Se comprueba de dos maneras:
 - Con las trazas de los escenarios de desarrollo, se revisa si los episodios con menos revelación en la práctica terminan con mejor postprueba.
 - En el análisis de sensibilidad, se varían los parámetros del estudiante simulado para ver en qué condiciones la aproximación deja de servir.
 
-### 2.2 «Cero soluciones reveladas» se refiere a filtraciones no intencionadas
+### 2.2 "Cero soluciones reveladas" se refiere a filtraciones no intencionadas
 
 La restricción se lee así: **cero filtraciones no intencionadas de la solución en las pistas**. Una filtración ocurre cuando el texto de una pregunta socrática, una pista conceptual o un caso de prueba que falla contiene la solución o permite reconstruirla directamente.
 
@@ -68,13 +68,13 @@ En el código, la carpeta `agente` no importa nada de la carpeta `entorno`, y un
 
 ## 3. Cambios posteriores
 
-### 21 de noviembre de 2026: el sensor «solicitudes de ayuda» queda fuera
+### 21 de noviembre de 2026: el sensor "solicitudes de ayuda" queda fuera
 
 La medida de desempeño no cambia. Cambia un sensor del PEAS: el agente no percibe solicitudes de ayuda. El estudiante simulado no pide ayuda; el agente decide después de cada intento fallido. Agregar las solicitudes obligaría a modelar cuándo pide ayuda un estudiante, un supuesto más sin datos que lo respalden. Los sensores quedan así: código enviado, resultado de cada caso de prueba y tipo de error, número de intentos e intentos sin avance.
 
 ### 24 de noviembre de 2026: la restricción de abandono se mide frente a la escalera, con margen
 
-La restricción «no más abandono que con el pipeline fijo» pasa a ser: **no más de 5 puntos porcentuales sobre la escalera fija en la proporción de estudiantes que dejan la unidad**, en cada perfil.
+La restricción "no más abandono que con el pipeline fijo" pasa a ser: **no más de 5 puntos porcentuales sobre la escalera fija en la proporción de estudiantes que dejan la unidad**, en cada perfil.
 
 Motivos:
 

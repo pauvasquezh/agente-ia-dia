@@ -87,9 +87,9 @@ Cada solución completa que el estudiante recibe reduce en 5% lo que aprende de 
 
 **Por qué se agregó.** La primera corrida, sin dependencia, dio que entregar siempre la solución rendía igual en la postprueba que las ayudas menos reveladoras (tabla al final). Eso contradice la evidencia: en Bastani et al. (2025), quienes recibían las respuestas rindieron 17% peor en el examen sin ayuda, y quienes usaban un tutor con salvaguardas rindieron igual que el grupo de control.
 
-**Cómo se eligió el valor.** Es una calibración. Se probaron ocho valores con 300 episodios cada uno en el perfil medio, y se eligió el que deja al pipeline fijo 17% por debajo de «siempre pista»:
+**Cómo se eligió el valor.** Es una calibración. Se probaron ocho valores con 300 episodios cada uno en el perfil medio, y se eligió el que deja al pipeline fijo 17% por debajo de "siempre pista":
 
-| Dependencia | Postprueba con pipeline fijo | Postprueba con «siempre pista» |
+| Dependencia | Postprueba con pipeline fijo | Postprueba con "siempre pista" |
 |---|---|---|
 | 0 | 0,64 | 0,66 |
 | **0,05** | **0,55** | 0,66 |
@@ -97,9 +97,9 @@ Cada solución completa que el estudiante recibe reduce en 5% lo que aprende de 
 | 0,15 | 0,37 | 0,66 |
 | 0,20 | 0,31 | 0,66 |
 
-**Lo que esto implica.** Que el pipeline fijo rinda peor que las pistas es un supuesto del simulador y no un resultado del experimento. La hipótesis H1 queda determinada por este parámetro. Por eso los experimentos se corren con tres valores de dependencia (0; 0,05 y 0,10) y las conclusiones se formulan como «bajo qué supuestos conviene regular la ayuda».
+**Lo que esto implica.** Que el pipeline fijo rinda peor que las pistas es un supuesto del simulador y no un resultado del experimento. La hipótesis H1 queda determinada por este parámetro. Por eso los experimentos se corren con tres valores de dependencia (0; 0,05 y 0,10) y las conclusiones se formulan como "bajo qué supuestos conviene regular la ayuda".
 
-**Debilidades.** Bastani et al. midieron matemáticas en secundaria durante cuatro sesiones, no programación. Se asumió que «siempre pista» equivale a su tutor con salvaguardas. La forma del efecto (una reducción multiplicativa por cada solución) es la más simple entre varias posibles. Se calibró solo con el perfil medio.
+**Debilidades.** Bastani et al. midieron matemáticas en secundaria durante cuatro sesiones, no programación. Se asumió que "siempre pista" equivale a su tutor con salvaguardas. La forma del efecto (una reducción multiplicativa por cada solución) es la más simple entre varias posibles. Se calibró solo con el perfil medio.
 
 ### Abandono
 

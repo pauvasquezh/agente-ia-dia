@@ -32,7 +32,7 @@ def alteraciones(ejercicio: Ejercicio, componente: str) -> list[Error]:
     for linea in ejercicio.solucion.splitlines():
         for correcto, errado in cambios:
             if linea.strip().startswith(inicios) and correcto in linea:
-                descripcion = f"Cambiar «{correcto.strip()}» por «{errado.strip()}»."
+                descripcion = f'Cambiar "{correcto.strip()}" por "{errado.strip()}".'
                 error = Error(0, descripcion, linea, linea.replace(correcto, errado))
                 if not ejecutar(ejercicio.con_errores([error]), ejercicio).resuelto:
                     halladas.append(error)

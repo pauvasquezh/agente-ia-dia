@@ -94,7 +94,7 @@ errado = "if km > mayor_km:"
 
 [[errores]]
 paso = 8
-descripcion = "Escribir mal la condición de «sin vehículos», mostrando un mayor recorrido vacío."
+descripcion = "Escribir mal la condición de \"sin vehículos\", mostrando un mayor recorrido vacío."
 correcto = "if vehiculos == 0:"
 errado = "if vehiculos < 0:"
 

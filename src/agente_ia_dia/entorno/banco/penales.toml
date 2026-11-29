@@ -74,7 +74,7 @@ errado = 'range(1, 5)'
 
 [[errores]]
 paso = 3
-descripcion = "Aceptar «Gol» con mayúscula como gol del equipo A."
+descripcion = "Aceptar \"Gol\" con mayúscula como gol del equipo A."
 correcto = 'if tiro_a == "gol":'
 errado = 'if tiro_a.lower() == "gol":'
 

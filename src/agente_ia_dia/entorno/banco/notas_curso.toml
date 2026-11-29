@@ -102,7 +102,7 @@ errado = '(certamen_1 + certamen_2 + controles) / 3'
 
 [[errores]]
 paso = 3
-descripcion = "Mostrar «aprobado» dentro de situacion en vez de retornarlo."
+descripcion = "Mostrar \"aprobado\" dentro de situacion en vez de retornarlo."
 correcto = 'return "aprobado"'
 errado = 'print("aprobado")'
 

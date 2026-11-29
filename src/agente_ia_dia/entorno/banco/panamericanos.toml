@@ -98,7 +98,7 @@ errado = "            records += 1"
 
 [[errores]]
 paso = 8
-descripcion = "Escribir mal la condición de «sin series», de modo que el promedio se divide por cero."
+descripcion = "Escribir mal la condición de \"sin series\", de modo que el promedio se divide por cero."
 correcto = 'if series == 0:'
 errado = 'if series < 0:'
 

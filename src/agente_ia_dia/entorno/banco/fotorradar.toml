@@ -113,7 +113,7 @@ errado = 'elif exceso < 40:'
 
 [[errores]]
 paso = 7
-descripcion = "Escribir mal la condición de «sin vehículos», de modo que el porcentaje se divide por cero."
+descripcion = "Escribir mal la condición de \"sin vehículos\", de modo que el porcentaje se divide por cero."
 correcto = 'if vehiculos == 0:'
 errado = 'if vehiculos < 0:'
 

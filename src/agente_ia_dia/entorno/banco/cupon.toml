@@ -91,7 +91,7 @@ errado = "envio = envio / 2"
 
 [[errores]]
 paso = 6
-descripcion = "Mostrar «Cupón inválido» también con el cupón NINGUNO."
+descripcion = "Mostrar \"Cupón inválido\" también con el cupón NINGUNO."
 correcto = "elif cupon != \"NINGUNO\":"
 errado = "else:"
 
